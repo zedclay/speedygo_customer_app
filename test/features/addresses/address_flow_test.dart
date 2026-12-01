@@ -664,20 +664,21 @@ void main() {
 
     await tester.tap(find.byKey(const Key('edit-address-addr-created-1')));
     await tester.pumpAndSettle();
+    expect(find.byType(AddressFormScreen), findsOneWidget);
+    await _revealInAddressForm(
+      tester,
+      find.byKey(const Key('address-text-field')),
+    );
     expect(
-      tester.widget<TextField>(find.byKey(const Key('address-text-field'))).controller?.text,
+      tester
+          .widget<TextField>(_key('address-text-field'))
+          .controller
+          ?.text,
       'Cité 1500 Logements',
     );
-    final formScrollable = find
-        .descendant(
-          of: find.byType(AddressFormScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    await tester.scrollUntilVisible(
+    await _revealInAddressForm(
+      tester,
       find.byKey(const Key('address-building-field')),
-      300,
-      scrollable: formScrollable,
     );
     expect(
       tester.widget<TextField>(_key('address-building-field')).controller?.text,
