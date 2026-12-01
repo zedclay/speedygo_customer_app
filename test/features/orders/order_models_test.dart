@@ -15,9 +15,13 @@ void main() {
     expect(request.expectedMerchandiseSubtotalMinor, 1400);
     expect(request.expectedDeliveryFeeMinor, 500);
     expect(request.expectedCustomerTotalMinor, 1900);
-    expect(request.toJson()['expectedMerchandiseSubtotal'], '14.00');
-    expect(request.toJson()['expectedDeliveryFee'], '5.00');
-    expect(request.toJson()['expectedCustomerTotal'], '19.00');
+    // CreateOrderDto accepts integer minor units only (*Minor keys).
+    expect(request.toJson()['expectedMerchandiseSubtotalMinor'], 1400);
+    expect(request.toJson()['expectedDeliveryFeeMinor'], 500);
+    expect(request.toJson()['expectedCustomerTotalMinor'], 1900);
+    expect(request.toJson().containsKey('expectedMerchandiseSubtotal'), isFalse);
+    expect(request.toJson().containsKey('expectedDeliveryFee'), isFalse);
+    expect(request.toJson().containsKey('expectedCustomerTotal'), isFalse);
   });
 
   test('order financial parses snapshot discountMinor', () {

@@ -216,9 +216,9 @@ void main() {
     expect(find.text(AppStrings.previewBanner), findsOneWidget);
     router.go(AppRoutes.favorites);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ajouter un favori'));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.favoritesUnavailable), findsOneWidget);
+    expect(find.byKey(const Key('favorites-screen')), findsOneWidget);
+    expect(find.text(AppStrings.favoritesEmpty), findsOneWidget);
+    expect(find.byKey(const Key('favorites-discover')), findsOneWidget);
   });
 
   testWidgets('preview mode can open the full Home design composition', (
@@ -263,10 +263,12 @@ void main() {
     final router = GoRouter.of(tester.element(find.byType(HomeScreen)));
     router.push(AppRoutes.favorites);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ajouter un favori'));
+    expect(find.byKey(const Key('favorites-screen')), findsOneWidget);
+    expect(find.text(AppStrings.favoritesEmpty), findsOneWidget);
+    expect(find.text(AppStrings.favoritesTitle), findsWidgets);
+    // Empty-state discover CTA — does not invent a successful favorite write.
+    await tester.tap(find.byKey(const Key('favorites-discover')));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.favoritesUnavailable), findsOneWidget);
-    expect(find.text('Favoris'), findsWidgets);
   });
 
   testWidgets('order submit does not create an order', (tester) async {
