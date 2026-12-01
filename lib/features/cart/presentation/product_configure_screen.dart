@@ -44,6 +44,14 @@ class _ProductConfigureScreenState
   late ProductConfigDraft _draft = emptyProductConfig(
     quantity: widget.initialQuantity,
   );
+  // C10: item-level kitchen note → CartItem.note → OrderItem.noteSnapshot.
+  final _specialNoteController = TextEditingController();
+
+  @override
+  void dispose() {
+    _specialNoteController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +122,11 @@ class _ProductConfigureScreenState
                           child: _optionTile(context, product, group, option),
                         ),
                     ],
+                    // C10 — Item-level kitchen note field.
+                    // Backend contract pending: field is local-only until
+                    // AddCartItemRequest gains a `note` parameter.
+                    const SizedBox(height: 24),
+                    _SpecialNoteSection(controller: _specialNoteController),
                   ],
                 ),
               ),
@@ -368,6 +381,9 @@ class _ProductConfigureScreenState
     if (!isProductConfigValid(product, _draft)) {
       return;
     }
+    // C10: trim note; treat blank as null.
+    final rawNote = _specialNoteController.text.trim();
+    final note = rawNote.isEmpty ? null : rawNote;
     final added = await ref
         .read(cartControllerProvider.notifier)
         .addItem(
@@ -375,6 +391,7 @@ class _ProductConfigureScreenState
             productId: product.productId,
             quantity: _draft.quantity,
             optionIds: _draft.optionIds,
+            note: note,
           ),
         );
     if (!mounted) {
@@ -424,5 +441,98 @@ class _ProductConfigureScreenState
     if (go == true && mounted) {
       await context.push(AppRoutes.cart);
     }
+  }
+}
+
+/// C10 — Item-level kitchen note editor.
+/// The note is transmitted to the backend via [AddCartItemRequest.note]
+/// and snapshotted on the [OrderItem] as [noteSnapshot].
+class _SpecialNoteSection extends StatefulWidget {
+  const _SpecialNoteSection({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  State<_SpecialNoteSection> createState() => _SpecialNoteSectionState();
+}
+
+class _SpecialNoteSectionState extends State<_SpecialNoteSection> {
+  static const _max = 200;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_rebuild);
+  }
+
+  void _rebuild() => setState(() {});
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_rebuild);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final remaining = _max - widget.controller.text.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.notes_outlined, size: 20, color: AppColors.primary),
+            const SizedBox(width: 8),
+            Text(
+              AppStrings.productSpecialNote,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('product-special-note'),
+          controller: widget.controller,
+          maxLength: _max,
+          maxLines: 3,
+          keyboardType: TextInputType.multiline,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            hintText: AppStrings.productSpecialNoteHint,
+            counterText: remaining >= 0
+                ? '${widget.controller.text.length}/$_max'
+                : '',
+            counterStyle: theme.textTheme.labelSmall?.copyWith(
+              color: remaining < 0 ? AppColors.error : AppColors.onSurfaceVariant,
+            ),
+            filled: true,
+            fillColor: AppColors.surfaceContainerLow,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide:
+                  const BorderSide(color: AppColors.outlineVariant),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide:
+                  const BorderSide(color: AppColors.outlineVariant),
+            ),
+          ),
+        ),
+        // C10: note is wired — show helper text instead of old disclaimer.
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            'Your note will be passed to the merchant with this item.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

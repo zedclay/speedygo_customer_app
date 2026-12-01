@@ -151,7 +151,7 @@ class StorefrontListController
       final page = await ref
           .read(catalogApiProvider)
           .listStorefronts(query: _query());
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = CatalogFeedState(
@@ -162,7 +162,7 @@ class StorefrontListController
         coverage: page.coverage,
       );
     } catch (error) {
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = state.copyWith(loading: false, error: mapCatalogError(error));
@@ -180,7 +180,7 @@ class StorefrontListController
       final page = await ref
           .read(catalogApiProvider)
           .listStorefronts(query: _query(offset: state.items.length));
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = state.copyWith(
@@ -195,7 +195,7 @@ class StorefrontListController
         clearLoadMoreError: true,
       );
     } catch (error) {
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = state.copyWith(
@@ -307,7 +307,7 @@ class StorefrontResultsController
       final page = await ref
           .read(catalogApiProvider)
           .listStorefronts(query: _query());
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = CatalogFeedState(
@@ -318,7 +318,7 @@ class StorefrontResultsController
         coverage: page.coverage,
       );
     } catch (error) {
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = state.copyWith(loading: false, error: mapCatalogError(error));
@@ -336,7 +336,7 @@ class StorefrontResultsController
       final page = await ref
           .read(catalogApiProvider)
           .listStorefronts(query: _query(offset: state.items.length));
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = state.copyWith(
@@ -351,7 +351,7 @@ class StorefrontResultsController
         clearLoadMoreError: true,
       );
     } catch (error) {
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = state.copyWith(
@@ -441,7 +441,7 @@ class StorefrontProductsController
             args.branchId,
             query: CatalogQuery(categoryId: args.categoryId),
           );
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = CatalogFeedState(
@@ -451,7 +451,7 @@ class StorefrontProductsController
         loading: false,
       );
     } catch (error) {
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = state.copyWith(loading: false, error: mapCatalogError(error));
@@ -475,7 +475,7 @@ class StorefrontProductsController
               categoryId: args.categoryId,
             ),
           );
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = state.copyWith(
@@ -490,7 +490,7 @@ class StorefrontProductsController
         clearLoadMoreError: true,
       );
     } catch (error) {
-      if (seq != _seq) {
+      if (!ref.mounted || seq != _seq) {
         return;
       }
       state = state.copyWith(

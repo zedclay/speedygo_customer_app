@@ -234,6 +234,20 @@ class CartScreen extends ConsumerWidget {
                             ?.copyWith(color: AppColors.onSurfaceVariant),
                       ),
                     ),
+                  if (item.note != null && item.note!.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        '${AppStrings.productSpecialNote}: ${item.note!.trim()}',
+                        key: Key('cart-item-note-${item.id}'),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
                   if (!item.itemAvailable)
                     Text(
                       AppStrings.cartItemUnavailable,

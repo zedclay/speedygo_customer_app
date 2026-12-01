@@ -96,7 +96,7 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
               ),
             ],
             const SizedBox(height: 12),
-            _paymentCard(context),
+            _inlinePaymentSelector(context),
             if (payment == CheckoutPaymentMethod.electronic &&
                 !paymentSelectable) ...[
               const SizedBox(height: 12),
@@ -384,55 +384,34 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
                             ?.copyWith(color: AppColors.onSurfaceVariant),
                       ),
                     ],
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _paymentCard(BuildContext context) {
-    final payment = ref.watch(checkoutPaymentMethodProvider);
-    final availability = ref.watch(electronicPaymentAvailabilityProvider);
-    final selectable = payment.isSelectable(availability);
-    final subtitle = payment == CheckoutPaymentMethod.cod
-        ? AppStrings.checkoutPaymentCod
-        : (selectable
-              ? AppStrings.checkoutPaymentElectronic
-              : AppStrings.checkoutPaymentElectronicSoon);
-    return Material(
-      key: const Key('checkout-payment-card'),
-      color: AppColors.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: () => context.push(AppRoutes.checkoutMethod),
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              const Icon(Icons.payments_outlined, color: AppColors.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppStrings.checkoutPaymentTitle,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      key: const Key('checkout-payment-selected'),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: AppColors.onSurfaceVariant),
-                    ),
+                    if (local?.recipientName != null &&
+                        local!.recipientName!.trim().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        local.recipientName!.trim(),
+                        key: const Key('checkout-recipient-name'),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                    if (local?.recipientPhone != null &&
+                        local!.recipientPhone!.trim().isNotEmpty)
+                      Text(
+                        local.recipientPhone!.trim(),
+                        key: const Key('checkout-recipient-phone'),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    if (local?.latitude != null && local?.longitude != null)
+                      Text(
+                        '${local!.latitude!.toStringAsFixed(5)}, '
+                        '${local.longitude!.toStringAsFixed(5)}',
+                        key: const Key('checkout-coordinates'),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: AppColors.outline,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -491,6 +470,63 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
           ],
         ),
       ],
+    );
+  }
+
+  /// C11 — inline payment-method selector; eliminates push to CheckoutPaymentMethodScreen
+  /// for the happy path. The separate /checkout/method route still works for deep-links.
+  Widget _inlinePaymentSelector(BuildContext context) {
+    final payment = ref.watch(checkoutPaymentMethodProvider);
+    final availability = ref.watch(electronicPaymentAvailabilityProvider);
+    final electronicSelectable =
+        CheckoutPaymentMethod.electronic.isSelectable(availability);
+    return DecoratedBox(
+      key: const Key('checkout-payment-inline'),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppStrings.checkoutPaymentTitle,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 10),
+            _PaymentOptionTile(
+              key: const Key('checkout-inline-cod'),
+              icon: Icons.payments_outlined,
+              label: AppStrings.checkoutPaymentCod,
+              selected: payment == CheckoutPaymentMethod.cod,
+              onTap: () => ref
+                  .read(checkoutPaymentMethodProvider.notifier)
+                  .select(CheckoutPaymentMethod.cod),
+            ),
+            const SizedBox(height: 8),
+            _PaymentOptionTile(
+              key: const Key('checkout-inline-electronic'),
+              icon: Icons.credit_card,
+              label: AppStrings.checkoutPaymentElectronic,
+              subtitle: electronicSelectable
+                  ? null
+                  : AppStrings.checkoutPaymentElectronicSoon,
+              selected: payment == CheckoutPaymentMethod.electronic &&
+                  electronicSelectable,
+              enabled: electronicSelectable,
+              onTap: electronicSelectable
+                  ? () => ref
+                        .read(checkoutPaymentMethodProvider.notifier)
+                        .select(CheckoutPaymentMethod.electronic)
+                  : null,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -690,5 +726,93 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
       case CheckoutRecovery.none:
         break;
     }
+  }
+}
+
+/// Compact selectable payment-method row used by [_CheckoutReviewScreenState._inlinePaymentSelector].
+class _PaymentOptionTile extends StatelessWidget {
+  const _PaymentOptionTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    this.subtitle,
+    this.onTap,
+    this.enabled = true,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? subtitle;
+  final bool selected;
+  final VoidCallback? onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: enabled ? 1.0 : 0.55,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.primary.withValues(alpha: 0.06)
+                : AppColors.surfaceContainer.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.outlineVariant,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: selected ? AppColors.primary : AppColors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
+                        color: selected
+                            ? AppColors.primary
+                            : AppColors.onSurface,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Icon(
+                selected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_off,
+                size: 20,
+                color: selected ? AppColors.primary : AppColors.outlineVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

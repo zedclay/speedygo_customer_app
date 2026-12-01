@@ -292,6 +292,54 @@ class _OrderTile extends StatelessWidget {
                     ),
                   ],
                 ),
+                // C13 — contextual quick-action row.
+                if (order.isOpen || order.isCompleted) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: order.isCompleted
+                        ? OutlinedButton.icon(
+                            key: Key('order-tile-quick-rate-${order.id}'),
+                            onPressed: () =>
+                                context.push(AppRoutes.orderRate(order.id)),
+                            icon: const Icon(Icons.star_border, size: 16),
+                            label: Text(AppStrings.ordersQuickRate),
+                            style: OutlinedButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              side: BorderSide(
+                                color: AppColors.primary.withValues(alpha: 0.5),
+                              ),
+                              foregroundColor: AppColors.primary,
+                              textStyle:
+                                  Theme.of(context).textTheme.labelMedium,
+                            ),
+                          )
+                        : OutlinedButton.icon(
+                            key: Key('order-tile-quick-track-${order.id}'),
+                            onPressed: () => context
+                                .push(AppRoutes.orderTracking(order.id)),
+                            icon: const Icon(Icons.route, size: 16),
+                            label: Text(AppStrings.ordersQuickTrack),
+                            style: OutlinedButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              side: BorderSide(
+                                color: AppColors.primary.withValues(alpha: 0.5),
+                              ),
+                              foregroundColor: AppColors.primary,
+                              textStyle:
+                                  Theme.of(context).textTheme.labelMedium,
+                            ),
+                          ),
+                  ),
+                ],
               ],
             ),
           ),

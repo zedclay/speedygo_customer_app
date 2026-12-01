@@ -240,11 +240,14 @@ class OrderRatingController extends Notifier<OrderRatingState> {
 
   Future<void> refresh() async {
     final generation = _generation;
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(phase: OrderRatingPhase.loading, clearError: true);
     try {
       final order =
           await ref.read(orderDetailControllerProvider(orderId).future);
-      if (generation != _generation) {
+      if (!ref.mounted || generation != _generation) {
         return;
       }
       if (order.status != 'COMPLETED') {
@@ -259,7 +262,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
       final api = ref.read(ratingsApiProvider);
       final merchant = await api.getOwnMerchantRating(orderId);
       final driver = await api.getOwnDriverRating(orderId);
-      if (generation != _generation) {
+      if (!ref.mounted || generation != _generation) {
         return;
       }
       state = OrderRatingState(
@@ -280,7 +283,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
         lastDriverRatingId: driver?.id,
       );
     } on AppException catch (error) {
-      if (generation != _generation) {
+      if (!ref.mounted || generation != _generation) {
         return;
       }
       state = state.copyWith(
@@ -289,7 +292,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
         errorCode: error.code,
       );
     } catch (_) {
-      if (generation != _generation) {
+      if (!ref.mounted || generation != _generation) {
         return;
       }
       state = state.copyWith(
@@ -334,7 +337,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
               comment: state.comment,
             ),
           );
-          if (generation != _generation) {
+          if (!ref.mounted || generation != _generation) {
             return false;
           }
           state = state.copyWith(
@@ -343,12 +346,12 @@ class OrderRatingController extends Notifier<OrderRatingState> {
             merchantStatus: RatingTargetStatus.confirmed,
           );
         } on AppException catch (error) {
-          if (generation != _generation) {
+          if (!ref.mounted || generation != _generation) {
             return false;
           }
           if (error.code == 'RATING_ALREADY_EXISTS') {
             final existing = await api.getOwnMerchantRating(orderId);
-            if (generation != _generation) {
+            if (!ref.mounted || generation != _generation) {
               return false;
             }
             if (existing != null) {
@@ -390,7 +393,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
             orderId,
             CreateRatingRequest(score: state.driverScore!),
           );
-          if (generation != _generation) {
+          if (!ref.mounted || generation != _generation) {
             return false;
           }
           state = state.copyWith(
@@ -399,7 +402,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
             driverStatus: RatingTargetStatus.confirmed,
           );
         } on AppException catch (error) {
-          if (generation != _generation) {
+          if (!ref.mounted || generation != _generation) {
             return false;
           }
           if (isRatingMutationUncertain(error)) {
@@ -422,7 +425,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
             );
           } else if (error.code == 'RATING_ALREADY_EXISTS') {
             final existing = await api.getOwnDriverRating(orderId);
-            if (generation != _generation) {
+            if (!ref.mounted || generation != _generation) {
               return false;
             }
             state = state.copyWith(
@@ -447,12 +450,12 @@ class OrderRatingController extends Notifier<OrderRatingState> {
         }
       }
 
-      if (generation != _generation) {
+      if (!ref.mounted || generation != _generation) {
         return false;
       }
 
       await _reconcileConfirmed(generation);
-      if (generation != _generation) {
+      if (!ref.mounted || generation != _generation) {
         return false;
       }
 
@@ -498,7 +501,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
       state = state.copyWith(phase: OrderRatingPhase.ready, clearError: true);
       return state.merchantConfirmed || state.driverConfirmed;
     } catch (_) {
-      if (generation != _generation) {
+      if (!ref.mounted || generation != _generation) {
         return false;
       }
       state = state.copyWith(
@@ -520,7 +523,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
   Future<void> reconcileAfterUncertain() async {
     final generation = _generation;
     await _reconcileConfirmed(generation);
-    if (generation != _generation) {
+    if (!ref.mounted || generation != _generation) {
       return;
     }
     // Clear uncertain flags when own-GET confirms; keep draft for unresolved.
@@ -554,7 +557,7 @@ class OrderRatingController extends Notifier<OrderRatingState> {
     final api = ref.read(ratingsApiProvider);
     final merchant = await api.getOwnMerchantRating(orderId);
     final driver = await api.getOwnDriverRating(orderId);
-    if (generation != _generation) {
+    if (!ref.mounted || generation != _generation) {
       return;
     }
     state = state.copyWith(

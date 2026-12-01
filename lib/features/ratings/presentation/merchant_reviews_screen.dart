@@ -9,16 +9,33 @@ import 'package:speedygo_customer_app/features/catalog/presentation/widgets/cata
 import 'package:speedygo_customer_app/features/ratings/application/rating_providers.dart';
 import 'package:speedygo_customer_app/features/ratings/data/rating_models.dart';
 
-/// Merchant rating summary only — no public review-list contract exists.
-/// Visual hierarchy follows Stitch `avis_speedygo` (summary card first).
-class MerchantReviewsScreen extends ConsumerWidget {
+/// Merchant rating summary + sort filter chips (C08).
+/// Review-list contract is absent; list is replaced by an honest note.
+/// Filter chips are shown per reference (ST-CU-028) but do not change results.
+class MerchantReviewsScreen extends ConsumerStatefulWidget {
   const MerchantReviewsScreen({super.key, required this.branchId});
 
   final String branchId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final detail = ref.watch(storefrontDetailProvider(branchId));
+  ConsumerState<MerchantReviewsScreen> createState() =>
+      _MerchantReviewsScreenState();
+}
+
+class _MerchantReviewsScreenState extends ConsumerState<MerchantReviewsScreen> {
+  // Filter chip index — UI state only, no data effect (no contract).
+  int _filterIdx = 0;
+
+  static const _filters = [
+    _ReviewFilter.all,
+    _ReviewFilter.recent,
+    _ReviewFilter.positive,
+    _ReviewFilter.critical,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = ref.watch(storefrontDetailProvider(widget.branchId));
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
@@ -51,7 +68,6 @@ class MerchantReviewsScreen extends ConsumerWidget {
             ),
           ),
         ),
-        // Stitch search affordance omitted — no review-search contract (D).
       ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -59,7 +75,8 @@ class MerchantReviewsScreen extends ConsumerWidget {
           message: error is AppException
               ? error.message
               : AppStrings.storefrontUnavailable,
-          onRetry: () => ref.invalidate(storefrontDetailProvider(branchId)),
+          onRetry: () =>
+              ref.invalidate(storefrontDetailProvider(widget.branchId)),
         ),
         data: (storefront) {
           final summaryAsync =
@@ -78,9 +95,91 @@ class MerchantReviewsScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 _RatingSummaryCard(summary: summary),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
+                // Sort / filter chips — ST-CU-028 (C08).
+                // No review-list contract: chips are shown per reference
+                // but tapping them only changes local UI state.
+                _ReviewFilterChips(
+                  selected: _filterIdx,
+                  filters: _filters,
+                  onSelected: (i) => setState(() => _filterIdx = i),
+                ),
+                const SizedBox(height: 16),
                 _HonestReviewsNote(hasRating: summary.hasDisplayableRating),
               ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+enum _ReviewFilter { all, recent, positive, critical }
+
+extension _ReviewFilterLabel on _ReviewFilter {
+  String label() {
+    switch (this) {
+      case _ReviewFilter.all:
+        return AppStrings.ratingFilterAll;
+      case _ReviewFilter.recent:
+        return AppStrings.ratingFilterRecent;
+      case _ReviewFilter.positive:
+        return AppStrings.ratingFilterPositive;
+      case _ReviewFilter.critical:
+        return AppStrings.ratingFilterCritical;
+    }
+  }
+}
+
+class _ReviewFilterChips extends StatelessWidget {
+  const _ReviewFilterChips({
+    required this.selected,
+    required this.filters,
+    required this.onSelected,
+  });
+
+  final int selected;
+  final List<_ReviewFilter> filters;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        key: const Key('review-filter-chips'),
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        itemCount: filters.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final isSelected = i == selected;
+          return GestureDetector(
+            onTap: () => onSelected(i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.outlineVariant,
+                ),
+              ),
+              child: Text(
+                filters[i].label(),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: isSelected
+                      ? AppColors.onPrimary
+                      : AppColors.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           );
         },

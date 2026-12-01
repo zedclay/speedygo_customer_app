@@ -33,6 +33,9 @@ class CreateAddressRequest {
     this.floor = '',
     this.entrance = '',
     this.landmark = '',
+    // C02: recipient contact fields — optional, independent of auth phone.
+    this.recipientName,
+    this.recipientPhone,
   });
 
   final String label;
@@ -43,6 +46,10 @@ class CreateAddressRequest {
   final String floor;
   final String entrance;
   final String landmark;
+  /// C02: Optional name for the person at this delivery address.
+  final String? recipientName;
+  /// C02: Optional contact phone for the recipient. NOT the account auth phone.
+  final String? recipientPhone;
 
   Map<String, dynamic> toJson() => {
     'label': label,
@@ -53,6 +60,8 @@ class CreateAddressRequest {
     'floor': emptyToNull(floor),
     'entrance': emptyToNull(entrance),
     'landmark': emptyToNull(landmark),
+    if (emptyToNull(recipientName) != null) 'recipientName': emptyToNull(recipientName),
+    if (emptyToNull(recipientPhone) != null) 'recipientPhone': emptyToNull(recipientPhone),
   };
 }
 
@@ -67,6 +76,10 @@ class UpdateAddressRequest {
     this.entrance,
     this.landmark,
     this.patchDetails = false,
+    // C02: recipient contact fields.
+    this.patchRecipient = false,
+    this.recipientName,
+    this.recipientPhone,
   });
 
   final String? label;
@@ -78,6 +91,10 @@ class UpdateAddressRequest {
   final String? entrance;
   final String? landmark;
   final bool patchDetails;
+  /// C02: When true, include recipientName/recipientPhone in the payload (even as null to clear them).
+  final bool patchRecipient;
+  final String? recipientName;
+  final String? recipientPhone;
 
   Map<String, dynamic> toJson() {
     return {
@@ -89,6 +106,9 @@ class UpdateAddressRequest {
       if (patchDetails) 'floor': emptyToNull(floor),
       if (patchDetails) 'entrance': emptyToNull(entrance),
       if (patchDetails) 'landmark': emptyToNull(landmark),
+      // C02: explicitly send null to clear, or string to set.
+      if (patchRecipient) 'recipientName': emptyToNull(recipientName),
+      if (patchRecipient) 'recipientPhone': emptyToNull(recipientPhone),
     };
   }
 }

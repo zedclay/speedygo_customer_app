@@ -17,6 +17,7 @@ class DiscoverablePromotion {
     required this.value,
     required this.startsAt,
     required this.endsAt,
+    this.eligible = true,
     this.customerLabel,
     this.merchantId,
     this.branchId,
@@ -31,6 +32,10 @@ class DiscoverablePromotion {
   final int value;
   final String startsAt;
   final String endsAt;
+  /// True when the promotion window is currently open (active, startsAt ≤ now < endsAt).
+  /// False for upcoming or expired promotions.
+  /// Defaults to true for backward-compat with older API responses.
+  final bool eligible;
   final String? customerLabel;
   final String? merchantId;
   final String? branchId;
@@ -77,6 +82,10 @@ class DiscoverablePromotion {
       return raw;
     }
 
+    // eligible defaults to true for backward-compat when field absent
+    final eligibleRaw = json['eligible'];
+    final eligible = eligibleRaw is bool ? eligibleRaw : true;
+
     return DiscoverablePromotion(
       id: id,
       code: code,
@@ -84,6 +93,7 @@ class DiscoverablePromotion {
       value: value,
       startsAt: startsAt,
       endsAt: endsAt,
+      eligible: eligible,
       customerLabel: rawLabel == null || rawLabel.isEmpty ? null : rawLabel,
       merchantId: optionalText('merchantId'),
       branchId: optionalText('branchId'),

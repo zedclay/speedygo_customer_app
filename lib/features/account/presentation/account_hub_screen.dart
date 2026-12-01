@@ -41,7 +41,11 @@ class AccountHubScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 24),
-            _ProfileHeaderCard(name: name, phone: phone),
+            _ProfileHeaderCard(
+              name: name,
+              phone: phone,
+              onEditName: () => _openEditFullName(context, ref, name),
+            ),
             const SizedBox(height: 24),
             _Section(
               title: AppStrings.accountSectionAccount,
@@ -184,15 +188,91 @@ class AccountHubScreen extends ConsumerWidget {
   }
 }
 
+Future<void> _openEditFullName(
+  BuildContext context,
+  WidgetRef ref,
+  String currentName,
+) async {
+  final next = await showDialog<String>(
+    context: context,
+    builder: (dialogContext) => _EditFullNameDialog(initialName: currentName),
+  );
+  if (next == null || !context.mounted) {
+    return;
+  }
+  await ref.read(sessionControllerProvider.notifier).updateFullName(next);
+}
+
+class _EditFullNameDialog extends StatefulWidget {
+  const _EditFullNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditFullNameDialog> createState() => _EditFullNameDialogState();
+}
+
+class _EditFullNameDialogState extends State<_EditFullNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      key: const Key('account-edit-name-dialog'),
+      title: Text(AppStrings.editFullNameTitle),
+      content: TextField(
+        key: const Key('account-fullname-field'),
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          labelText: AppStrings.fullNameLabel,
+          hintText: AppStrings.fullNameHint,
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('account-edit-name-cancel'),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(AppStrings.cancel),
+        ),
+        FilledButton(
+          key: const Key('account-save-name'),
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: Text(AppStrings.saveFullName),
+        ),
+      ],
+    );
+  }
+}
+
 class _ProfileHeaderCard extends StatelessWidget {
-  const _ProfileHeaderCard({required this.name, this.phone});
+  const _ProfileHeaderCard({
+    required this.name,
+    this.phone,
+    required this.onEditName,
+  });
 
   final String name;
   final String? phone;
+  final VoidCallback onEditName;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: const Key('account-profile-header'),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
@@ -218,13 +298,27 @@ class _ProfileHeaderCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        key: const Key('account-display-name'),
+                        name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('account-edit-name'),
+                      tooltip: AppStrings.editFullNameTitle,
+                      onPressed: onEditName,
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
                 ),
                 if (phone != null) ...[
                   const SizedBox(height: 4),
@@ -238,6 +332,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
+                          key: const Key('account-phone-readonly'),
                           PhoneInput.maskInternational(phone!),
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(color: AppColors.onSurfaceVariant),

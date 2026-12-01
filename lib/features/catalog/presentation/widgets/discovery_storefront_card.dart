@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
+import 'package:speedygo_customer_app/core/money/money_format.dart';
 import 'package:speedygo_customer_app/features/catalog/data/catalog_models.dart';
 import 'package:speedygo_customer_app/features/catalog/presentation/widgets/authenticated_cover_image.dart';
 import 'package:speedygo_customer_app/features/catalog/presentation/widgets/favorite_heart_button.dart';
@@ -127,6 +128,28 @@ class DiscoveryStorefrontCard extends StatelessWidget {
               FavoriteCoverageNote(
                 coverage: storefront.coverage,
                 forceOutside: outOfZone,
+              ),
+            if (storefront.estimatedDeliveryFeeMinor != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.delivery_dining_outlined,
+                      size: 14,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      AppStrings.storefrontDeliveryFee(
+                        MoneyFormat.dzd(storefront.estimatedDeliveryFeeMinor!),
+                      ),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
           ],
         ),

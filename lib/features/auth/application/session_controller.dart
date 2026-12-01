@@ -202,6 +202,39 @@ class SessionController extends Notifier<SessionState> {
     state = state.copyWith(welcomeSeen: true, onboardingSeen: true);
   }
 
+  Future<void> updateFullName(String fullName) async {
+    if (state.busy) {
+      return;
+    }
+    final trimmed = fullName.trim();
+    if (trimmed.isEmpty) {
+      state = state.copyWith(errorMessage: AppStrings.fullNameRequired);
+      return;
+    }
+    final generation = state.generation;
+    state = state.copyWith(busy: true, clearError: true);
+    try {
+      await _customerApi.updateProfile(fullName: trimmed);
+      if (!_isCurrent(generation)) {
+        return;
+      }
+      final me = await _customerApi.me();
+      if (!_isCurrent(generation)) {
+        return;
+      }
+      state = state.copyWith(
+        customer: me,
+        busy: false,
+        clearError: true,
+      );
+    } on ApiException catch (error) {
+      if (!_isCurrent(generation)) {
+        return;
+      }
+      state = state.copyWith(busy: false, errorMessage: error.message);
+    }
+  }
+
   Future<void> submitProfile(String fullName) async {
     if (state.busy) {
       return;

@@ -187,7 +187,7 @@ class HomeScreen extends ConsumerWidget {
                           : AppStrings.catalogLoadError,
                       onRetry: catalog.refresh,
                     )
-                  else if (feed.isEmpty)
+                  else if (feed.isEmpty || feed.coverage?.isOutside == true)
                     CatalogStatusView(
                       key: ValueKey(
                         'home-empty-${catalogAddressId == null ? 'need-address' : feed.coverage?.reason ?? 'none'}',

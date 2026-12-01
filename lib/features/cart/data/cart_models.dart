@@ -104,6 +104,8 @@ class CartItem {
     required this.itemAvailable,
     required this.selectedOptions,
     required this.warnings,
+    // C10: kitchen/item note — null = no note.
+    this.note,
   });
 
   final String id;
@@ -118,6 +120,8 @@ class CartItem {
   final bool itemAvailable;
   final List<CartSelectedOption> selectedOptions;
   final List<String> warnings;
+  /// C10: Kitchen/item note entered by customer. Null = no note.
+  final String? note;
 
   factory CartItem.fromJson(Map<String, dynamic> json) {
     final rawOptions = json['selectedOptions'];
@@ -128,6 +132,7 @@ class CartItem {
     if (rawWarnings is! List) {
       throw const CartParseException('warnings must be a list');
     }
+    final rawNote = json['note']?.toString().trim();
     return CartItem(
       id: _reqString(json, 'id'),
       productId: _reqString(json, 'productId'),
@@ -143,6 +148,7 @@ class CartItem {
           .map((item) => CartSelectedOption.fromJson(_asMap(item, 'option')))
           .toList(),
       warnings: rawWarnings.map((item) => item.toString()).toList(),
+      note: rawNote == null || rawNote.isEmpty ? null : rawNote,
     );
   }
 }
@@ -227,11 +233,15 @@ class AddCartItemRequest {
     required this.productId,
     required this.quantity,
     this.optionIds = const [],
+    // C10: kitchen/item note.
+    this.note,
   });
 
   final String productId;
   final int quantity;
   final List<String> optionIds;
+  /// C10: Kitchen note; null = no note.
+  final String? note;
 
   Map<String, dynamic> toJson() {
     if (!CatalogIds.isLiveUuid(productId)) {
@@ -242,19 +252,35 @@ class AddCartItemRequest {
         throw const CartParseException('optionIds must be live UUIDs');
       }
     }
-    return {
+    final body = <String, dynamic>{
       'productId': productId,
       'quantity': quantity,
       'optionIds': optionIds,
     };
+    // C10: include note only when non-null; trim and omit if empty.
+    final trimmedNote = note?.trim();
+    if (trimmedNote != null && trimmedNote.isNotEmpty) {
+      body['note'] = trimmedNote;
+    }
+    return body;
   }
 }
 
 class UpdateCartItemRequest {
-  const UpdateCartItemRequest({required this.quantity, this.optionIds});
+  const UpdateCartItemRequest({
+    required this.quantity,
+    this.optionIds,
+    // C10: kitchen note update.
+    this.note,
+    this.clearNote = false,
+  });
 
   final int quantity;
   final List<String>? optionIds;
+  /// C10: New note value; ignored unless [clearNote] is false.
+  final String? note;
+  /// C10: When true, explicitly clears the note (sends null to backend).
+  final bool clearNote;
 
   Map<String, dynamic> toJson() {
     final body = <String, dynamic>{'quantity': quantity};
@@ -266,6 +292,15 @@ class UpdateCartItemRequest {
         }
       }
       body['optionIds'] = optionIds;
+    }
+    // C10: send note only when explicitly updating/clearing.
+    if (clearNote) {
+      body['note'] = null;
+    } else {
+      final trimmedNote = note?.trim();
+      if (trimmedNote != null && trimmedNote.isNotEmpty) {
+        body['note'] = trimmedNote;
+      }
     }
     return body;
   }

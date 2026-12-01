@@ -121,7 +121,10 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           : _content(context, tracking),
       bottomNavigationBar: tracking.order == null
           ? null
-          : _StickyActions(order: tracking.order!),
+          : _StickyActions(
+              order: tracking.order!,
+              deliveryStatus: tracking.delivery?.status,
+            ),
     );
   }
 
@@ -771,9 +774,18 @@ class _VerticalTimelineRow extends StatelessWidget {
 }
 
 class _StickyActions extends StatelessWidget {
-  const _StickyActions({required this.order});
+  const _StickyActions({required this.order, this.deliveryStatus});
 
   final OrderDetail order;
+  final String? deliveryStatus;
+
+  /// CU036: Customer may open the receipt code once the order is on the way.
+  bool get _showDeliveryCode {
+    final status = deliveryStatus;
+    return status == 'PICKED_UP' ||
+        status == 'IN_TRANSIT' ||
+        status == 'ARRIVED_CUSTOMER';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -789,6 +801,15 @@ class _StickyActions extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (_showDeliveryCode) ...[
+                FilledButton.tonal(
+                  key: const Key('tracking-open-delivery-code'),
+                  onPressed: () =>
+                      context.push(AppRoutes.orderDeliveryCode(order.id)),
+                  child: Text(AppStrings.deliveryCodeScreenTitle),
+                ),
+                const SizedBox(height: 8),
+              ],
               FilledButton(
                 key: const Key('tracking-open-detail'),
                 onPressed: () => context.push(AppRoutes.order(order.id)),

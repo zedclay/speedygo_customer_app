@@ -307,14 +307,16 @@ class NavCatalog {
       designDir: 'favoris_speedygo',
       title: 'Favoris',
       route: AppRoutes.favorites,
-      capability: NavCapability.unsupported,
+      capability: NavCapability.liveAuth,
       surface: NavSurface.screen,
-      purpose: 'Aucune table / route favoris.',
+      purpose:
+          'GET/PUT/DELETE /customer/favorites* (BRANCH|PRODUCT). Same FavoritesScreen as /account/favorites.',
       group: 'Découverte',
       links: [
-        NavLink(
-          label: 'Ajouter un favori',
-          blockedMessage: AppStrings.favoritesUnavailable,
+        const NavLink(label: 'Ouvrir Favoris', location: AppRoutes.favorites),
+        const NavLink(
+          label: 'Favoris (compte)',
+          location: AppRoutes.accountFavorites,
         ),
       ],
     ),
@@ -963,16 +965,11 @@ class NavCatalog {
       designDir: 'suppression_du_compte_speedygo',
       title: 'Supprimer mon compte',
       route: AppRoutes.accountDelete,
-      capability: NavCapability.unsupported,
+      capability: NavCapability.liveAuth,
       surface: NavSurface.screen,
-      purpose: 'Aucune route Customer delete/close.',
+      purpose:
+          'DELETE /customer/account with AUTHENTICATE OTP; retention + open-order policy.',
       group: 'Compte',
-      links: [
-        NavLink(
-          label: 'Supprimer définitivement',
-          blockedMessage: AppStrings.deleteUnavailable,
-        ),
-      ],
     ),
     NavEntry(
       id: 'support-new',

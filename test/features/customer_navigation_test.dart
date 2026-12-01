@@ -282,21 +282,38 @@ void main() {
     expect(find.text(AppStrings.openPreview), findsNothing);
   });
 
-  testWidgets('account delete does not close the account', (tester) async {
+  testWidgets('account delete cancel keeps the session', (tester) async {
+    tester.view.physicalSize = const Size(375, 900) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(readyApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Supprimer mon compte'),
+      find.byKey(const Key('account-delete')),
       240,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Supprimer mon compte'));
+    await tester.tap(find.byKey(const Key('account-delete')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Supprimer définitivement'));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('account-delete-otp')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('account-delete-otp')), findsOneWidget);
+    expect(find.textContaining('Mot de passe'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('account-delete-cancel')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('account-delete-cancel')));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.deleteUnavailable), findsOneWidget);
+    expect(find.byKey(const Key('account-hub')), findsOneWidget);
     expect(find.text(AppStrings.phoneTitle), findsNothing);
   });
 

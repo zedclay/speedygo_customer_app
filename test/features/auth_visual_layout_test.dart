@@ -120,7 +120,8 @@ void main() {
     expect(find.text(AppStrings.needHelp), findsOneWidget);
     await tester.tap(find.text(AppStrings.needHelp));
     await _pumpOut(tester);
-    expect(find.text(AppStrings.helpUnavailable), findsOneWidget);
+    expect(find.text(AppStrings.loginHelpBody), findsOneWidget);
+    expect(find.text(AppStrings.helpUnavailable), findsNothing);
   });
 
   testWidgets('OTP keyboard keeps verify visible and cells empty', (

@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -58,7 +60,7 @@ fun androidMapsSdkKey(): String {
         ?: return ""
     packed.split(",").forEach { encoded ->
         val decoded = runCatching {
-            String(java.util.Base64.getDecoder().decode(encoded), Charsets.UTF_8)
+            String(Base64.getDecoder().decode(encoded), Charsets.UTF_8)
         }.getOrNull() ?: return@forEach
         val idx = decoded.indexOf("=")
         if (idx > 0 && decoded.substring(0, idx) == "GOOGLE_MAPS_ANDROID_API_KEY") {
