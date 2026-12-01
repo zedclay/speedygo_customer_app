@@ -33,6 +33,42 @@ class PromotionCopy {
     return !end.toUtc().isAfter((now ?? DateTime.now()).toUtc());
   }
 
+  /// True when the promotion window hasn't opened yet (startsAt is in future).
+  static bool isUpcoming(DiscoverablePromotion promotion, [DateTime? now]) {
+    final start = DateTime.tryParse(promotion.startsAt);
+    if (start == null) {
+      return false;
+    }
+    return start.toUtc().isAfter((now ?? DateTime.now()).toUtc());
+  }
+
+  /// Africa/Algiers wall date for start (UTC+1, no DST).
+  static String startDate(DiscoverablePromotion promotion) {
+    final start = DateTime.tryParse(promotion.startsAt);
+    if (start == null) {
+      return '';
+    }
+    final zoned = start.toUtc().add(const Duration(hours: 1));
+    if (AppStrings.isArabic) {
+      return '${zoned.day}/${zoned.month}/${zoned.year}';
+    }
+    const months = <String>[
+      'janv.',
+      'févr.',
+      'mars',
+      'avr.',
+      'mai',
+      'juin',
+      'juil.',
+      'août',
+      'sept.',
+      'oct.',
+      'nov.',
+      'déc.',
+    ];
+    return '${zoned.day} ${months[zoned.month - 1]} ${zoned.year}';
+  }
+
   /// Africa/Algiers wall date (UTC+1, no DST). Empty when the timestamp is unusable.
   static String expiryDate(DiscoverablePromotion promotion) {
     final end = DateTime.tryParse(promotion.endsAt);

@@ -76,16 +76,15 @@ Widget _app({
 }
 
 Future<void> _scrollReview(WidgetTester tester, Finder finder) async {
-  await tester.scrollUntilVisible(
-    finder,
-    120,
-    scrollable: find
-        .descendant(
-          of: find.byType(CheckoutReviewScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first,
+  expect(find.byType(CheckoutReviewScreen), findsOneWidget);
+  final scrollables = find.descendant(
+    of: find.byType(CheckoutReviewScreen),
+    matching: find.byType(Scrollable),
   );
+  final scrollable = scrollables.evaluate().isEmpty
+      ? find.byType(Scrollable).first
+      : scrollables.first;
+  await tester.scrollUntilVisible(finder, 120, scrollable: scrollable);
   await tester.pumpAndSettle();
 }
 
@@ -244,14 +243,13 @@ void main() {
     expect(find.byKey(const Key('checkout-promo-applied')), findsNothing);
     expect(checkout.requests.last.promoCode, isNull);
 
-    await _scrollReview(tester, find.byKey(const Key('checkout-payment-card')));
-    await tester.tap(find.byKey(const Key('checkout-payment-card')));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.checkoutPaymentCod), findsOneWidget);
-    expect(find.text(AppStrings.checkoutPaymentElectronic), findsOneWidget);
+    await _scrollReview(
+      tester,
+      find.byKey(const Key('checkout-payment-inline')),
+    );
+    expect(find.byKey(const Key('checkout-inline-cod')), findsOneWidget);
+    expect(find.byKey(const Key('checkout-inline-electronic')), findsOneWidget);
     expect(find.text('CIB'), findsNothing);
-    await tester.tap(find.byKey(const Key('checkout-method-back')));
-    await tester.pumpAndSettle();
     expect(find.text(AppStrings.checkoutReviewTitle), findsOneWidget);
     for (final request in checkout.requests) {
       expect(request.toJson().containsKey('paymentMethod'), isFalse);

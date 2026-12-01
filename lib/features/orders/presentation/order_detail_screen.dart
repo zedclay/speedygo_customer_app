@@ -97,6 +97,11 @@ class OrderDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   _AwaitingMerchantNote(order: order),
                 ],
+                // C15 — visible support entry for open/completed orders.
+                if (!order.isCancelled) ...[
+                  const SizedBox(height: 16),
+                  _SupportInlineCard(orderId: orderId),
+                ],
               ],
             ),
           );
@@ -372,6 +377,18 @@ class _ItemRow extends StatelessWidget {
                   ),
                 ),
               ],
+              if (item.noteSnapshot != null &&
+                  item.noteSnapshot!.trim().isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '${AppStrings.productSpecialNote}: ${item.noteSnapshot!.trim()}',
+                  key: Key('order-detail-item-note-${item.id}'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
               const SizedBox(height: 4),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -431,12 +448,41 @@ class _DeliveryCard extends StatelessWidget {
                 const Icon(Icons.location_on, color: AppColors.primary, size: 20),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    order.deliveryAddress.addressText,
-                    key: const Key('order-detail-address'),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      height: 1.4,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        order.deliveryAddress.addressText,
+                        key: const Key('order-detail-address'),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          height: 1.4,
+                        ),
+                      ),
+                      if (order.deliveryAddress.recipientName != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          order.deliveryAddress.recipientName!,
+                          key: const Key('order-detail-recipient-name'),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                      if (order.deliveryAddress.recipientPhone != null)
+                        Text(
+                          order.deliveryAddress.recipientPhone!,
+                          key: const Key('order-detail-recipient-phone'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.onSurfaceVariant),
+                        ),
+                      Text(
+                        '${order.deliveryAddress.latitude.toStringAsFixed(5)}, '
+                        '${order.deliveryAddress.longitude.toStringAsFixed(5)}',
+                        key: const Key('order-detail-coordinates'),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: AppColors.outline,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -724,26 +770,13 @@ class _StickyActions extends ConsumerWidget {
         !order.isCompleted &&
         order.paymentMethod == 'ELECTRONIC' &&
         paymentEligible;
-    final secondary = <Widget>[];
+    // C14 — for completed orders, Rate is promoted to primary CTA.
     if (order.status == 'COMPLETED') {
-      secondary.add(
-        Expanded(
-          child: FilledButton.tonal(
-            key: const Key('order-detail-rate-entry'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.surfaceContainer,
-              foregroundColor: AppColors.primary,
-              minimumSize: const Size.fromHeight(48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            onPressed: () => context.push(AppRoutes.orderRate(orderId)),
-            child: Text(AppStrings.ratingEntry),
-          ),
-        ),
-      );
+      return _StickyActionsCompleted(orderId: orderId);
     }
+    final secondary = <Widget>[];
+    // Note: 'COMPLETED' branch handled above; remaining secondary slots are
+    // cancel (awaiting acceptance) and electronic pay CTA.
     if (order.canCustomerCancel) {
       if (secondary.isNotEmpty) secondary.add(const SizedBox(width: 12));
       secondary.add(
@@ -834,6 +867,145 @@ class _StickyActions extends ConsumerWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// C14 — sticky action bar for COMPLETED orders: Rate is the primary CTA.
+class _StickyActionsCompleted extends StatelessWidget {
+  const _StickyActionsCompleted({required this.orderId});
+
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceContainerLowest.withValues(alpha: 0.92),
+      elevation: 0,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: AppColors.outlineVariant.withValues(alpha: 0.1),
+            ),
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0A000000),
+              blurRadius: 30,
+              offset: Offset(0, -8),
+            ),
+          ],
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton.icon(
+                  key: const Key('order-detail-rate-entry'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () => context.push(AppRoutes.orderRate(orderId)),
+                  icon: const Icon(Icons.star_border),
+                  label: Text(AppStrings.ratingEntry),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  key: const Key('order-detail-view-status-completed'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    side: BorderSide(
+                      color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                    ),
+                    foregroundColor: AppColors.onSurfaceVariant,
+                  ),
+                  onPressed: () =>
+                      context.push(AppRoutes.orderTracking(orderId)),
+                  child: Text(AppStrings.orderDetailViewStatus),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// C15 — inline support-entry card shown in the order detail body.
+class _SupportInlineCard extends StatelessWidget {
+  const _SupportInlineCard({required this.orderId});
+
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      key: const Key('order-detail-support-card'),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.help_outline,
+              color: AppColors.onSurfaceVariant,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.orderDetailSupportTitle,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    AppStrings.orderDetailSupportBody,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              key: const Key('order-detail-support-inline-cta'),
+              onPressed: () => context.push(
+                '${AppRoutes.supportNew}?orderId=${Uri.encodeQueryComponent(orderId)}',
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(48, 36),
+              ),
+              child: Text(AppStrings.supportReportProblem),
+            ),
+          ],
         ),
       ),
     );

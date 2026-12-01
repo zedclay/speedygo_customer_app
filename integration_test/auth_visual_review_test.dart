@@ -94,13 +94,15 @@ void main() {
     await tester.pumpAndSettle();
     await _shot(binding, '04-phone-keyboard');
 
+    await tester.ensureVisible(find.text(AppStrings.needHelp));
     await tester.tap(find.text(AppStrings.needHelp));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.helpUnavailable), findsOneWidget);
-    await _shot(binding, '05-phone-help-snackbar');
-    ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
-        .hideCurrentSnackBar();
+    expect(find.text(AppStrings.loginHelpBody), findsOneWidget);
+    expect(find.text(AppStrings.helpUnavailable), findsNothing);
+    await _shot(binding, '05-phone-help');
+    await tester.tap(find.byTooltip(AppStrings.back));
     await tester.pumpAndSettle();
+    expect(find.text(AppStrings.phoneTitle), findsOneWidget);
 
     await tester.ensureVisible(
       find.widgetWithText(FilledButton, AppStrings.continueLabel),

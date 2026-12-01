@@ -193,9 +193,11 @@ class FakeAuthClient implements AuthClient {
 class FakeCustomerClient implements CustomerClient {
   int meCount = 0;
   int createCount = 0;
+  int updateCount = 0;
   String? lastFullName;
   Object? meError;
   Object? createError;
+  Object? updateError;
   CustomerMe meResult = const CustomerMe(
     customerProfileExists: false,
     profileComplete: false,
@@ -225,6 +227,30 @@ class FakeCustomerClient implements CustomerClient {
       profile: CustomerProfile(id: 'p1', fullName: fullName),
     );
     return CustomerProfile(id: 'p1', fullName: fullName);
+  }
+
+  @override
+  Future<CustomerProfile> updateProfile({required String fullName}) async {
+    updateCount += 1;
+    lastFullName = fullName;
+    if (updateError != null) {
+      throw updateError!;
+    }
+    final existing = meResult.profile;
+    final profile = CustomerProfile(
+      id: existing?.id ?? 'p1',
+      fullName: fullName,
+      avatarUrl: existing?.avatarUrl,
+    );
+    meResult = CustomerMe(
+      customerProfileExists: true,
+      profileComplete: true,
+      addressReady: meResult.addressReady,
+      profile: profile,
+      addresses: meResult.addresses,
+      defaultAddressId: meResult.defaultAddressId,
+    );
+    return profile;
   }
 }
 

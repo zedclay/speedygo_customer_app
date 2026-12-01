@@ -24,11 +24,6 @@ class LanguageScreen extends ConsumerStatefulWidget {
   static const _checkMark = Color(0xFF166534);
   static const _secondaryContainer = Color(0xFF94A6FF);
   static const _onSecondaryContainer = Color(0xFF24388B);
-  static const _cardShadow = BoxShadow(
-    color: Color(0x0A000000),
-    blurRadius: 8,
-    offset: Offset(0, 2),
-  );
 
   @override
   ConsumerState<LanguageScreen> createState() => _LanguageScreenState();
@@ -293,17 +288,6 @@ class _SettingsLanguageBody extends ConsumerWidget {
                   onTap: () => onSelect(AppLocale.arabic),
                 ),
                 const SizedBox(height: 40),
-                Text(
-                  AppStrings.languageDirectionHeading.toUpperCase(),
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _DirectionPreview(arabicSelected: selected == AppLocale.arabic),
-                const SizedBox(height: 40),
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: LanguageScreen._secondaryContainer.withValues(
@@ -366,121 +350,6 @@ class _SettingsLanguageBody extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _DirectionPreview extends StatelessWidget {
-  const _DirectionPreview({required this.arabicSelected});
-
-  final bool arabicSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.format_align_left,
-                  color: AppColors.primary,
-                  size: 22,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    AppStrings.languageDirectionLtr,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Container(
-                  width: 48,
-                  height: 2,
-                  color: AppColors.outlineVariant,
-                ),
-                const SizedBox(width: 12),
-                Opacity(
-                  opacity: arabicSelected ? 1 : 0.4,
-                  child: Row(
-                    children: [
-                      Text(
-                        AppStrings.languageDirectionRtl,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.format_align_right, size: 22),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.outlineVariant.withValues(alpha: 0.5),
-                ),
-                boxShadow: const [LanguageScreen._cardShadow],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryContainer,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Icon(
-                        Icons.home,
-                        color: AppColors.onPrimaryContainer,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppStrings.languageDirectionPreviewTitle,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          Text(
-                            AppStrings.languageDirectionPreviewSubtitle,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: AppColors.onSurfaceVariant),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(
-                      Icons.chevron_right,
-                      color: AppColors.outline,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

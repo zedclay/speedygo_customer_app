@@ -17,7 +17,9 @@ class ActiveOrderController extends AsyncNotifier<ActiveOrderSnapshot?> {
   }
 
   Future<void> refresh() async {
-    state = await AsyncValue.guard(_load);
+    final next = await AsyncValue.guard(_load);
+    if (!ref.mounted) return;
+    state = next;
   }
 
   Future<ActiveOrderSnapshot?> _load() async {

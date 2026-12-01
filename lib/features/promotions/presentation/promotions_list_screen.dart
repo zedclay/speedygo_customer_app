@@ -113,9 +113,14 @@ class _PromotionsListScreenState extends ConsumerState<PromotionsListScreen> {
               return Center(child: Text(AppStrings.promotionsEmpty));
             }
             final filtered = _filtered(items);
+            final upcoming = [
+              for (final item in filtered)
+                if (PromotionCopy.isUpcoming(item)) item,
+            ];
             final active = [
               for (final item in filtered)
-                if (!PromotionCopy.isExpired(item)) item,
+                if (!PromotionCopy.isExpired(item) &&
+                    !PromotionCopy.isUpcoming(item)) item,
             ];
             final expired = [
               for (final item in filtered)
@@ -211,6 +216,15 @@ class _PromotionsListScreenState extends ConsumerState<PromotionsListScreen> {
                       onSeeCommerces: () => context.go(AppRoutes.home),
                     ),
                 ],
+                for (final offer in upcoming) ...[
+                  const SizedBox(height: 12),
+                  _CompactCard(
+                    offer: offer,
+                    upcoming: true,
+                    onCopy: () => _copy(offer),
+                    onSeeCommerces: () => context.go(AppRoutes.home),
+                  ),
+                ],
                 for (final offer in expired) ...[
                   const SizedBox(height: 12),
                   _CompactCard(
@@ -218,6 +232,21 @@ class _PromotionsListScreenState extends ConsumerState<PromotionsListScreen> {
                     expired: true,
                     onCopy: () => _copy(offer),
                     onSeeCommerces: () => context.go(AppRoutes.home),
+                  ),
+                ],
+                // Checkout note — server enforces final eligibility at checkout
+                if (filtered.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      AppStrings.promotionsCheckoutAuthority,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                        fontStyle: FontStyle.italic,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ],
               ],
@@ -429,12 +458,14 @@ class _CompactCard extends StatelessWidget {
     required this.onCopy,
     required this.onSeeCommerces,
     this.expired = false,
+    this.upcoming = false,
   });
 
   final DiscoverablePromotion offer;
   final VoidCallback onCopy;
   final VoidCallback onSeeCommerces;
   final bool expired;
+  final bool upcoming;
 
   @override
   Widget build(BuildContext context) {
@@ -497,6 +528,53 @@ class _CompactCard extends StatelessWidget {
                 style: Theme.of(
                   context,
                 ).textTheme.labelMedium?.copyWith(color: AppColors.error),
+              ),
+            ],
+            if (upcoming) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.schedule_outlined,
+                    size: 14,
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      () {
+                        final d = PromotionCopy.startDate(offer);
+                        return d.isNotEmpty
+                            ? AppStrings.promotionsStartsOn(d)
+                            : AppStrings.promotionsUpcoming;
+                      }(),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (!offer.eligible && !upcoming && !expired) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.info_outline,
+                    size: 14,
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      AppStrings.promotionsIneligible,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
             Align(

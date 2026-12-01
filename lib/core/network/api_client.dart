@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:speedygo_customer_app/core/constants/app_constants.dart';
 import 'package:speedygo_customer_app/core/errors/app_exception.dart';
@@ -88,7 +90,12 @@ class AuthInterceptor extends QueuedInterceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     final status = err.response?.statusCode;
     final alreadyRetried = err.requestOptions.extra[_retryExtra] == true;
-    if (status != 401 || alreadyRetried || _isPublic(err.requestOptions.path)) {
+    // OTP verification failures on authenticated routes (e.g. C17 delete)
+    // are 401s with AUTH_OTP_* codes — not stale access tokens. Do not refresh.
+    if (status != 401 ||
+        alreadyRetried ||
+        _isPublic(err.requestOptions.path) ||
+        _isOtpVerificationFailure(err)) {
       // Timeouts and transport errors are not retried. A 401 retry re-sends
       // the original request once after refresh; the first attempt was not
       // authorized, so an additive POST was not applied.
@@ -141,6 +148,34 @@ class AuthInterceptor extends QueuedInterceptor {
   bool _isPublic(String path) {
     return path.contains(ApiEndpoints.otpRequestPath) ||
         path.contains(ApiEndpoints.otpVerifyPath) ||
-        path.contains(ApiEndpoints.refreshPath);
+        path.contains(ApiEndpoints.refreshPath) ||
+        path.contains('/public/');
+  }
+
+  bool _isOtpVerificationFailure(DioException err) {
+    // C17 DELETE /customer/account uses OTP in body; 401 here is never a
+    // stale bearer token.
+    final path = err.requestOptions.path;
+    if (path.contains(ApiEndpoints.customerAccountDeletePath) ||
+        path.endsWith('/customer/account')) {
+      return true;
+    }
+    Object? data = err.response?.data;
+    if (data is String) {
+      try {
+        data = jsonDecode(data);
+      } catch (_) {
+        return false;
+      }
+    }
+    if (data is! Map) {
+      return false;
+    }
+    final error = data['error'];
+    if (error is! Map) {
+      return false;
+    }
+    final code = error['code']?.toString() ?? '';
+    return code.startsWith('AUTH_OTP_') || code == 'AUTH_INVALID_OTP';
   }
 }

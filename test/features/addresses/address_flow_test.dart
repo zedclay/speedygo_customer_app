@@ -50,6 +50,13 @@ FakeCustomerClient _customer({List<CustomerAddress> addresses = const []}) {
 
 Finder _key(String value) => find.byKey(Key(value), skipOffstage: false);
 
+Finder _addressFormScrollable() => find
+    .descendant(
+      of: find.byType(AddressFormScreen),
+      matching: find.byType(Scrollable),
+    )
+    .first;
+
 Finder _addressListScrollable() => find
     .descendant(
       of: find.byType(AddressListScreen),
@@ -64,6 +71,30 @@ Future<void> _revealInAddressList(WidgetTester tester, Finder item) async {
     scrollable: _addressListScrollable(),
   );
   await tester.pumpAndSettle();
+}
+
+Future<void> _revealInAddressForm(WidgetTester tester, Finder item) async {
+  await tester.scrollUntilVisible(
+    item,
+    300,
+    scrollable: _addressFormScrollable(),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Lat/lng editors are Offstage (map confirmation owns UX); drive them via
+/// controllers so create/save tests remain honest without inventing a map.
+Future<void> _setMapPoint(
+  WidgetTester tester, {
+  required String latitude,
+  required String longitude,
+}) async {
+  final latField = tester.widget<TextField>(_key('address-latitude-field'));
+  final lngField = tester.widget<TextField>(_key('address-longitude-field'));
+  latField.controller!.text = latitude;
+  lngField.controller!.text = longitude;
+  latField.onChanged?.call(latitude);
+  await tester.pump();
 }
 
 void main() {
@@ -175,16 +206,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('add-address-button')));
     await tester.pumpAndSettle();
+    await _revealInAddressForm(
+      tester,
+      find.byKey(const Key('address-label-field')),
+    );
     await tester.enterText(
       find.byKey(const Key('address-label-field')),
       'Revue test Hydra',
+    );
+    await _revealInAddressForm(
+      tester,
+      find.byKey(const Key('address-text-field')),
     );
     await tester.enterText(
       find.byKey(const Key('address-text-field')),
       '12 chemin test Revue',
     );
-    await tester.enterText(_key('address-latitude-field'), '36.7538');
-    await tester.enterText(_key('address-longitude-field'), '3.0588');
+    await _setMapPoint(tester, latitude: '36.7538', longitude: '3.0588');
     await tester.tap(find.byKey(const Key('address-save-button')));
     await tester.pumpAndSettle();
     expect(api.createCount, 1);
@@ -245,16 +283,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('add-address-button')));
     await tester.pumpAndSettle();
+    await _revealInAddressForm(
+      tester,
+      find.byKey(const Key('address-label-field')),
+    );
     await tester.enterText(
       find.byKey(const Key('address-label-field')),
       'Revue keep',
+    );
+    await _revealInAddressForm(
+      tester,
+      find.byKey(const Key('address-text-field')),
     );
     await tester.enterText(
       find.byKey(const Key('address-text-field')),
       'Texte conservé',
     );
-    await tester.enterText(_key('address-latitude-field'), '36.75');
-    await tester.enterText(_key('address-longitude-field'), '3.05');
+    await _setMapPoint(tester, latitude: '36.75', longitude: '3.05');
     await tester.tap(find.byKey(const Key('address-save-button')));
     await tester.pumpAndSettle();
     expect(api.createCount, 1);
@@ -546,7 +591,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('isDefault'), findsNothing);
-    expect(find.text(AppStrings.addressCoordsHint), findsOneWidget);
+    expect(find.text(AppStrings.addressGpsHint), findsOneWidget);
     expect(find.text(AppStrings.addressDefaultHint), findsNothing);
     expect(find.byKey(const Key('address-save-button')), findsOneWidget);
     tester.view.viewInsets = FakeViewPadding(
@@ -578,16 +623,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('add-address-button')));
     await tester.pumpAndSettle();
+    await _revealInAddressForm(
+      tester,
+      find.byKey(const Key('address-label-field')),
+    );
     await tester.enterText(
       find.byKey(const Key('address-label-field')),
       'Domicile détails',
+    );
+    await _revealInAddressForm(
+      tester,
+      find.byKey(const Key('address-text-field')),
     );
     await tester.enterText(
       find.byKey(const Key('address-text-field')),
       'Cité 1500 Logements',
     );
-    await tester.enterText(_key('address-latitude-field'), '35.1939');
-    await tester.enterText(_key('address-longitude-field'), '-0.6417');
+    await _setMapPoint(tester, latitude: '35.1939', longitude: '-0.6417');
     await tester.scrollUntilVisible(
       find.byKey(const Key('address-building-field')),
       300,
@@ -612,20 +664,21 @@ void main() {
 
     await tester.tap(find.byKey(const Key('edit-address-addr-created-1')));
     await tester.pumpAndSettle();
+    expect(find.byType(AddressFormScreen), findsOneWidget);
+    await _revealInAddressForm(
+      tester,
+      find.byKey(const Key('address-text-field')),
+    );
     expect(
-      tester.widget<TextField>(find.byKey(const Key('address-text-field'))).controller?.text,
+      tester
+          .widget<TextField>(_key('address-text-field'))
+          .controller
+          ?.text,
       'Cité 1500 Logements',
     );
-    final formScrollable = find
-        .descendant(
-          of: find.byType(AddressFormScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    await tester.scrollUntilVisible(
+    await _revealInAddressForm(
+      tester,
       find.byKey(const Key('address-building-field')),
-      300,
-      scrollable: formScrollable,
     );
     expect(
       tester.widget<TextField>(_key('address-building-field')).controller?.text,

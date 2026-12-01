@@ -109,25 +109,28 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            AuthenticatedCatalogImage(
-                              imageUrl: product.imageUrl,
+                            // C09: gallery swipe — 0/1/N images.
+                            _ProductImageGallery(
+                              images: product.images,
                               fallbackLabel: product.name,
                               height: heroHeight,
-                              radius: 0,
-                              icon: Icons.lunch_dining_outlined,
                             ),
-                            const DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Color(0x66000000),
-                                    Color(0x00000000),
-                                    Color(0x00000000),
-                                    Color(0x80000000),
-                                  ],
-                                  stops: [0, 0.25, 0.7, 1],
+                            // IgnorePointer: gradient must not steal horizontal
+                            // swipes from the PageView underneath.
+                            const IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0x66000000),
+                                      Color(0x00000000),
+                                      Color(0x00000000),
+                                      Color(0x80000000),
+                                    ],
+                                    stops: [0, 0.25, 0.7, 1],
+                                  ),
                                 ),
                               ),
                             ),
@@ -472,6 +475,132 @@ class _ProductIdentity extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         priceCol,
+      ],
+    );
+  }
+}
+
+// ─── C09: Product image gallery ──────────────────────────────────────────────
+
+/// Swipeable image gallery for the product detail hero area.
+/// Handles 0 images (placeholder), 1 image (no dots), N images (PageView + dots).
+class _ProductImageGallery extends StatefulWidget {
+  const _ProductImageGallery({
+    required this.images,
+    required this.fallbackLabel,
+    required this.height,
+  });
+
+  final List<String> images;
+  final String fallbackLabel;
+  final double height;
+
+  @override
+  State<_ProductImageGallery> createState() => _ProductImageGalleryState();
+}
+
+class _ProductImageGalleryState extends State<_ProductImageGallery> {
+  final _controller = PageController();
+  int _currentPage = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final images = widget.images;
+
+    if (images.isEmpty) {
+      // 0 images — placeholder
+      return AuthenticatedCatalogImage(
+        imageUrl: null,
+        fallbackLabel: widget.fallbackLabel,
+        height: widget.height,
+        radius: 0,
+        icon: Icons.lunch_dining_outlined,
+      );
+    }
+
+    if (images.length == 1) {
+      // 1 image — no swipe, no dots
+      return AuthenticatedCatalogImage(
+        imageUrl: images.first,
+        fallbackLabel: widget.fallbackLabel,
+        height: widget.height,
+        radius: 0,
+        icon: Icons.lunch_dining_outlined,
+      );
+    }
+
+    // N images — PageView with dots indicator
+    return Stack(
+      key: const Key('product-gallery'),
+      fit: StackFit.expand,
+      children: [
+        PageView.builder(
+          key: const Key('product-gallery-pager'),
+          controller: _controller,
+          itemCount: images.length,
+          onPageChanged: (index) => setState(() => _currentPage = index),
+          itemBuilder: (context, index) => AuthenticatedCatalogImage(
+            imageUrl: images[index],
+            fallbackLabel: widget.fallbackLabel,
+            height: widget.height,
+            radius: 0,
+            icon: Icons.lunch_dining_outlined,
+          ),
+        ),
+        // Dots indicator
+        Positioned(
+          bottom: 12,
+          left: 0,
+          right: 0,
+          child: Row(
+            key: const Key('product-gallery-dots'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(images.length, (index) {
+              final active = index == _currentPage;
+              return AnimatedContainer(
+                key: Key('product-gallery-dot-$index'),
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: active ? 20 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: active
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              );
+            }),
+          ),
+        ),
+        Positioned(
+          top: 12,
+          right: 12,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(
+                '${_currentPage + 1}/${images.length}',
+                key: const Key('product-gallery-position'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

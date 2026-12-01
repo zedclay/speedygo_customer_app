@@ -5,6 +5,7 @@ import 'package:speedygo_customer_app/core/constants/app_strings.dart';
 import 'package:speedygo_customer_app/core/navigation/app_routes.dart';
 import 'package:speedygo_customer_app/core/navigation/nav_catalog.dart';
 import 'package:speedygo_customer_app/core/navigation/nav_preview.dart';
+import 'package:speedygo_customer_app/features/account/presentation/account_delete_screen.dart';
 import 'package:speedygo_customer_app/features/account/presentation/account_hub_screen.dart';
 import 'package:speedygo_customer_app/features/account/presentation/account_status_screen.dart';
 import 'package:speedygo_customer_app/features/auth/presentation/active_sessions_screen.dart';
@@ -17,6 +18,7 @@ import 'package:speedygo_customer_app/features/orders/presentation/order_trackin
 import 'package:speedygo_customer_app/features/orders/presentation/orders_tab_screen.dart';
 import 'package:speedygo_customer_app/features/orders/application/order_tracking_controller.dart';
 import 'package:speedygo_customer_app/features/ratings/presentation/merchant_reviews_screen.dart';
+import 'package:speedygo_customer_app/features/orders/presentation/order_delivery_code_screen.dart';
 import 'package:speedygo_customer_app/features/ratings/presentation/order_rate_screen.dart';
 import 'package:speedygo_customer_app/features/ratings/presentation/order_write_review_screen.dart';
 import 'package:speedygo_customer_app/features/support/presentation/support_create_screen.dart';
@@ -31,6 +33,7 @@ import 'package:speedygo_customer_app/features/addresses/presentation/location_p
 import 'package:speedygo_customer_app/features/auth/application/session_controller.dart';
 import 'package:speedygo_customer_app/features/auth/application/session_state.dart';
 import 'package:speedygo_customer_app/features/auth/presentation/language_screen.dart';
+import 'package:speedygo_customer_app/features/auth/presentation/login_help_screen.dart';
 import 'package:speedygo_customer_app/features/auth/presentation/otp_screen.dart';
 import 'package:speedygo_customer_app/features/auth/presentation/phone_screen.dart';
 import 'package:speedygo_customer_app/features/auth/presentation/profile_setup_screen.dart';
@@ -56,12 +59,19 @@ import 'package:speedygo_customer_app/features/home/presentation/home_shell.dart
 import 'package:speedygo_customer_app/features/nav/presentation/nav_scaffold.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  // Keys live with this GoRouter instance only; dispose the router before
+  // another ProviderScope/GoRouter mounts so StatefulShellRoute cannot
+  // reparent the same shell GlobalKey into two parents in one frame.
   final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'homeBranch');
   final searchNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'searchBranch');
   final ordersNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'ordersBranch');
   final alertsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'alertsBranch');
   final accountNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'accountBranch');
+  // One shell key per GoRouter instance (not a process-wide singleton).
+  final shellStateKey = GlobalKey<StatefulNavigationShellState>(
+    debugLabel: 'customerShell',
+  );
   final refresh = ValueNotifier<int>(0);
   ref.listen(sessionControllerProvider, (previous, next) {
     if (previous == null ||
@@ -77,9 +87,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(navPreviewEnabledProvider, (_, _) {
     refresh.value++;
   });
-  ref.onDispose(refresh.dispose);
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     // Hot restart otherwise keeps the engine's last path and also rebuilds
@@ -102,24 +111,62 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return _redirect(session, state.matchedLocation, path);
     },
     routes: [
-      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      // Auth gates that replace the shell also use NoTransitionPage so a
+      // redirect off StatefulShellRoute cannot overlap shell + gate pages.
+      GoRoute(
+        path: AppRoutes.splash,
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const SplashScreen(),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.restore,
-        builder: (_, _) => const RestoreScreen(),
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const RestoreScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.language,
-        builder: (_, _) => const LanguageScreen(),
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const LanguageScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.welcome,
-        builder: (_, _) => const WelcomeScreen(),
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const WelcomeScreen(),
+        ),
       ),
-      GoRoute(path: AppRoutes.phone, builder: (_, _) => const PhoneScreen()),
-      GoRoute(path: AppRoutes.otp, builder: (_, _) => const OtpScreen()),
+      GoRoute(
+        path: AppRoutes.phone,
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const PhoneScreen(),
+        ),
+        routes: [
+          GoRoute(
+            path: 'help',
+            builder: (_, _) => const LoginHelpScreen(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.otp,
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const OtpScreen(),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.profileSetup,
-        builder: (_, _) => const ProfileSetupScreen(),
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const ProfileSetupScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.legalTerms,
@@ -137,9 +184,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           icon: Icons.privacy_tip_outlined,
         ),
       ),
+      // NoTransitionPage: MaterialPage transitions keep the outgoing shell
+      // KeyedSubtree alive while the same StatefulNavigationShell GlobalKey is
+      // mounted under the incoming page → Duplicate GlobalKey (flutter#148768).
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) {
-          return HomeShell(navigationShell: navigationShell);
+        key: shellStateKey,
+        pageBuilder: (context, state, navigationShell) {
+          return NoTransitionPage<void>(
+            key: state.pageKey,
+            child: HomeShell(navigationShell: navigationShell),
+          );
         },
         branches: [
           StatefulShellBranch(
@@ -264,14 +318,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'delete',
-                    builder: (_, _) => AccountStatusScreen(
-                      title: AppStrings.accountDeleteTitle,
-                      body: AppStrings.accountDeleteBody,
-                      icon: Icons.delete_forever_outlined,
-                      actionLabel: AppStrings.accountDeleteAction,
-                      actionMessage: AppStrings.deleteUnavailable,
-                      actionKey: const Key('account-delete-confirm'),
-                    ),
+                    builder: (_, _) => const AccountDeleteScreen(),
                   ),
                   GoRoute(
                     path: 'support',
@@ -325,7 +372,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.favorites,
-        builder: (_, _) => NavScaffold(entry: NavCatalog.byId('favorites')!),
+        // Real FavoritesScreen (same as /account/favorites). NavCatalog
+        // "favorites" entry remains a directory stub and must not replace this.
+        // Outside the shell: NoTransitionPage avoids shell GlobalKey overlap.
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const FavoritesScreen(),
+        ),
       ),
       GoRoute(path: AppRoutes.cart, builder: (_, _) => const CartScreen()),
       GoRoute(
@@ -739,20 +792,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               params: {'orderId': orderId},
             );
           }
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(AppStrings.trackingTitle),
-            ),
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  AppStrings.trackingDeliveryCodeUnavailable,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          );
+          // CU036: live delivery proof screen (replaced honest-unavailable stub)
+          return OrderDeliveryCodeScreen(orderId: orderId);
         },
       ),
       GoRoute(
@@ -764,6 +805,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  ref.onDispose(() {
+    refresh.dispose();
+    router.dispose();
+  });
+  return router;
 });
 
 String? _redirect(SessionState session, String matched, String path) {
@@ -800,7 +847,10 @@ String? _signedOutRedirect(SessionState session, String location) {
   if (location == AppRoutes.otp && session.pendingPhone != null) {
     return null;
   }
-  if (location == AppRoutes.phone) {
+  // Allow /phone and nested guest routes (C01 login help) while signed out.
+  if (location == AppRoutes.phone ||
+      location == AppRoutes.loginHelp ||
+      location.startsWith('${AppRoutes.phone}/')) {
     return null;
   }
   if (location == AppRoutes.language && !session.languageSeen) {

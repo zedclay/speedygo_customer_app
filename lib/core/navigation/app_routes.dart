@@ -7,6 +7,7 @@ class AppRoutes {
   static const language = '/language';
   static const welcome = '/welcome';
   static const phone = '/phone';
+  static const loginHelp = '/phone/help';
   static const otp = '/otp';
   static const profileSetup = '/profile';
   static const home = '/home';

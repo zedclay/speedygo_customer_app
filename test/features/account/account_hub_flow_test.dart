@@ -5,6 +5,7 @@ import 'package:speedygo_customer_app/core/constants/app_strings.dart';
 import 'package:speedygo_customer_app/core/navigation/app_locale.dart';
 import 'package:speedygo_customer_app/core/navigation/app_routes.dart';
 import 'package:speedygo_customer_app/core/storage/session_store.dart';
+import 'package:speedygo_customer_app/features/account/presentation/account_delete_screen.dart';
 import 'package:speedygo_customer_app/features/cart/data/cart_models.dart';
 import 'package:speedygo_customer_app/features/checkout/presentation/checkout_payment_method_screen.dart';
 import 'package:speedygo_customer_app/features/home/presentation/home_screen.dart';
@@ -77,26 +78,41 @@ void main() {
     expect(find.text(AppStrings.tabProfile), findsWidgets);
   });
 
-  testWidgets('account delete has no password field and does not call API', (
-    tester,
-  ) async {
+  testWidgets('account delete shows OTP flow without password', (tester) async {
+    tester.view.physicalSize = const Size(375, 900) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(readyApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text(AppStrings.accountDeleteTitle),
+      find.byKey(const Key('account-delete')),
       240,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text(AppStrings.accountDeleteTitle));
+    await tester.tap(find.byKey(const Key('account-delete')));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.accountDeleteBody), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(AccountDeleteScreen), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('account-delete-otp')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('account-delete-otp')), findsOneWidget);
+    expect(find.byKey(const Key('account-delete-request-otp')), findsOneWidget);
+    expect(find.textContaining('Mot de passe'), findsNothing);
     expect(find.textContaining('password'), findsNothing);
-    await tester.tap(find.text(AppStrings.accountDeleteAction));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('account-delete-cancel')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('account-delete-cancel')));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.deleteUnavailable), findsOneWidget);
+    expect(find.byKey(const Key('account-hub')), findsOneWidget);
   });
 
   testWidgets('cart checkout is disabled when cart is not ready', (

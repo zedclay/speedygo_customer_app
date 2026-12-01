@@ -266,6 +266,7 @@ class OrderItemDetail {
     required this.unitPriceMinor,
     required this.lineTotalMinor,
     required this.options,
+    this.noteSnapshot,
   });
 
   final String id;
@@ -276,11 +277,15 @@ class OrderItemDetail {
   final String lineTotalMinor;
   final List<OrderItemOption> options;
 
+  /// C10: kitchen/item note frozen at order create. Null = no note.
+  final String? noteSnapshot;
+
   factory OrderItemDetail.fromJson(Map<String, dynamic> json) {
     final rawOptions = json['options'];
     if (rawOptions is! List) {
       throw const OrderParseException('options must be a list');
     }
+    final rawNote = json['noteSnapshot']?.toString().trim();
     return OrderItemDetail(
       id: orderReqString(json, 'id'),
       productId: json['productId']?.toString(),
@@ -288,6 +293,7 @@ class OrderItemDetail {
       quantity: orderReqInt(json, 'quantity'),
       unitPriceMinor: orderMoney(json, 'unitPriceMinor'),
       lineTotalMinor: orderMoney(json, 'lineTotalMinor'),
+      noteSnapshot: rawNote == null || rawNote.isEmpty ? null : rawNote,
       options: [
         for (final option in rawOptions)
           OrderItemOption.fromJson(orderAsMap(option, 'option')),
@@ -302,12 +308,24 @@ class OrderAddressSnapshot {
     required this.latitude,
     required this.longitude,
     this.instructions,
+    this.building,
+    this.floor,
+    this.entrance,
+    this.landmark,
+    this.recipientName,
+    this.recipientPhone,
   });
 
   final String addressText;
   final double latitude;
   final double longitude;
   final String? instructions;
+  final String? building;
+  final String? floor;
+  final String? entrance;
+  final String? landmark;
+  final String? recipientName;
+  final String? recipientPhone;
 
   factory OrderAddressSnapshot.fromJson(Map<String, dynamic> json) {
     final lat = json['latitude'];
@@ -315,11 +333,23 @@ class OrderAddressSnapshot {
     if (lat is! num || lon is! num) {
       throw const OrderParseException('coordinates must be numbers');
     }
+    String? opt(String key) {
+      final raw = json[key]?.toString().trim();
+      if (raw == null || raw.isEmpty) return null;
+      return raw;
+    }
+
     return OrderAddressSnapshot(
       addressText: orderReqString(json, 'addressText'),
       latitude: lat.toDouble(),
       longitude: lon.toDouble(),
-      instructions: json['instructions']?.toString(),
+      instructions: opt('instructions'),
+      building: opt('building'),
+      floor: opt('floor'),
+      entrance: opt('entrance'),
+      landmark: opt('landmark'),
+      recipientName: opt('recipientName'),
+      recipientPhone: opt('recipientPhone'),
     );
   }
 }
@@ -422,18 +452,14 @@ class CreateOrderRequest {
 
   Map<String, dynamic> toJson() {
     final code = promoCode?.trim();
+    // CreateOrderDto expects integer minor units under *Minor keys.
+    // Legacy dzd-v2 major-unit keys are rejected by forbidNonWhitelisted.
     return {
       'addressId': addressId,
       'paymentMethod': paymentMethod,
-      'expectedMerchandiseSubtotal': MoneyFormat.centimesToDzdV2(
-        expectedMerchandiseSubtotalMinor,
-      ),
-      'expectedDeliveryFee': MoneyFormat.centimesToDzdV2(
-        expectedDeliveryFeeMinor,
-      ),
-      'expectedCustomerTotal': MoneyFormat.centimesToDzdV2(
-        expectedCustomerTotalMinor,
-      ),
+      'expectedMerchandiseSubtotalMinor': expectedMerchandiseSubtotalMinor,
+      'expectedDeliveryFeeMinor': expectedDeliveryFeeMinor,
+      'expectedCustomerTotalMinor': expectedCustomerTotalMinor,
       if (code != null && code.isNotEmpty) 'promoCode': code,
     };
   }

@@ -13,9 +13,12 @@ import 'package:speedygo_customer_app/features/catalog/application/catalog_provi
 import 'package:speedygo_customer_app/features/catalog/data/catalog_models.dart';
 import 'package:speedygo_customer_app/features/catalog/presentation/widgets/authenticated_cover_image.dart';
 import 'package:speedygo_customer_app/features/catalog/presentation/widgets/catalog_placeholders.dart';
+import 'package:speedygo_customer_app/core/widgets/sg_snackbar.dart';
+import 'package:speedygo_customer_app/features/catalog/presentation/widgets/favorite_heart_button.dart';
 import 'package:speedygo_customer_app/features/catalog/presentation/widgets/hero_overlay_button.dart';
 import 'package:speedygo_customer_app/features/catalog/presentation/widgets/hours_badge.dart';
 import 'package:speedygo_customer_app/features/catalog/presentation/widgets/storefront_identity.dart';
+import 'package:speedygo_customer_app/features/favorites/application/favorites_controller.dart';
 import 'package:speedygo_customer_app/features/ratings/application/rating_providers.dart';
 import 'package:speedygo_customer_app/features/ratings/data/rating_models.dart';
 
@@ -76,6 +79,8 @@ class _StorefrontDetailScreenState
                 .read(merchantRatingsControllerProvider.notifier)
                 .ensure([storefront.merchantId]),
           );
+          final favState = ref.watch(favoritesControllerProvider);
+          final saved = favState.ids.hasBranch(storefront.branchId);
           return CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
@@ -117,6 +122,25 @@ class _StorefrontDetailScreenState
                                 onPressed: () => popOrParent(context),
                               ),
                               actions: [
+                                // Favorite toggle — C07
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 4),
+                                  child: FavoriteHeartButton(
+                                    key: const Key('storefront-detail-favorite'),
+                                    saved: saved,
+                                    onPressed: () async {
+                                      final ok = await ref
+                                          .read(favoritesControllerProvider.notifier)
+                                          .toggleBranch(storefront.branchId);
+                                      if (!ok && context.mounted) {
+                                        SgSnack.error(
+                                          context,
+                                          message: AppStrings.favoritesSaveError,
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ),
                                 HeroOverlayButton(
                                   tooltip: AppStrings.storefrontInfo,
                                   icon: Icons.info_outline,

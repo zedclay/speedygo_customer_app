@@ -34,6 +34,30 @@ class AppStrings {
 
   static String get helpUnavailable => isArabic ? 'ستتوفر المساعدة في إصدار لاحق.' : 'L’assistance sera disponible dans une prochaine version.';
 
+  static String get loginHelpTitle =>
+      isArabic ? 'هل تحتاج مساعدة؟' : 'Besoin d’aide ?';
+
+  static String get loginHelpBody => isArabic
+      ? 'يمكنك متابعة إدخال رقمك. تواصل مع الدعم عبر القنوات المُعدَّة أدناه دون تسجيل الدخول.'
+      : 'Vous pouvez continuer à saisir votre numéro. Contactez le support via les canaux configurés ci-dessous sans vous connecter.';
+
+  static String get loginHelpCall => isArabic ? 'اتصال بالدعم' : 'Appeler le support';
+
+  static String get loginHelpEmail =>
+      isArabic ? 'مراسلة الدعم' : 'Écrire au support';
+
+  static String get loginHelpNoContactConfigured => isArabic
+      ? 'لم يُضبط بعد رقم أو بريد دعم عام. أعد المحاولة لاحقًا أو تابع تسجيل الدخول برمز SMS.'
+      : 'Aucun téléphone ou e-mail de support public n’est encore configuré. Réessayez plus tard ou continuez la connexion par code SMS.';
+
+  static String get loginHelpLoadFailed => isArabic
+      ? 'تعذّر تحميل معلومات الدعم. تحقق من الاتصال.'
+      : 'Impossible de charger les informations d’assistance. Vérifiez la connexion.';
+
+  static String get loginHelpLaunchFailed => isArabic
+      ? 'تعذّر فتح تطبيق الاتصال أو البريد على هذا الجهاز.'
+      : 'Impossible d’ouvrir l’appli téléphone ou e-mail sur cet appareil.';
+
   static String get supportListTitle => isArabic ? 'طلباتي' : 'Mes demandes';
 
   static String get supportNewTitle => isArabic ? 'الإبلاغ عن مشكلة' : 'Signaler un problème';
@@ -172,6 +196,20 @@ class AppStrings {
 
   static String get ratingReviewsTitle => isArabic ? 'التقييمات' : 'Avis';
 
+  /// Sort/filter chips in MerchantReviewsScreen — C08.
+  static String get ratingFilterAll =>
+      isArabic ? 'الكل' : 'Tous';
+  static String get ratingFilterRecent =>
+      isArabic ? 'الأحدث' : 'Récents';
+  static String get ratingFilterPositive =>
+      isArabic ? 'الإيجابية' : 'Positifs';
+  static String get ratingFilterCritical =>
+      isArabic ? 'السلبية' : 'Critiques';
+  static String get ratingFiltersNote =>
+      isArabic
+          ? 'الفرز والتصفية التفصيلية للتقييمات غير متوفرة بعد.'
+          : 'Le tri et les filtres détaillés des avis ne sont pas encore disponibles.';
+
   static String get ratingReviewsUnsupported => isArabic ? 'التقييمات الفردية غير متاحة. إليك المعدل المؤكد من SpeedyGo.' : 'Les avis individuels ne sont pas disponibles. Voici la note moyenne confirmée par SpeedyGo.';
 
   static String get ratingReviewsUnsupportedEmpty => isArabic ? 'التقييمات الفردية غير متاحة.' : 'Les avis individuels ne sont pas disponibles.';
@@ -255,6 +293,11 @@ class AppStrings {
   static String get fullNameHint => isArabic ? 'مثال: Amel Benali' : 'Ex: Amel Benali';
 
   static String get fullNameRequired => isArabic ? 'الاسم الكامل إلزامي.' : 'Le nom complet est obligatoire.';
+
+  static String get editFullNameTitle =>
+      isArabic ? 'تعديل الاسم' : 'Modifier le nom';
+
+  static String get saveFullName => isArabic ? 'حفظ' : 'Enregistrer';
 
   static String get profileConsentPrefix => isArabic ? 'بالمتابعة، فإنك توافق على ' : 'En continuant, vous acceptez nos ';
 
@@ -401,6 +444,37 @@ class AppStrings {
   static String get storefrontsOpenNowEmpty => isArabic ? 'لا يوجد متجر مفتوح حاليًا.' : 'Aucun commerce ouvert pour le moment.';
 
   static String get storefrontsShowAll => isArabic ? 'عرض كل المتاجر' : 'Afficher tous les commerces';
+
+  /// Filter bar / sheet strings — ST-CU-027 / C03.
+  static String get storefrontFilter =>
+      isArabic ? 'تصفية' : 'Filtrer';
+
+  static String storefrontFilterActive(int count) =>
+      isArabic ? 'تصفية ($count)' : 'Filtrer ($count)';
+
+  static String get storefrontFilterTitle =>
+      isArabic ? 'الفلاتر' : 'Filtres';
+
+  static String get storefrontFilterReset =>
+      isArabic ? 'إعادة ضبط' : 'Réinitialiser';
+
+  static String get storefrontFilterApply =>
+      isArabic ? 'تطبيق' : 'Appliquer';
+
+  static String get storefrontFilterOpenNowHint =>
+      isArabic
+          ? 'عرض المتاجر المفتوحة حسب ساعات العمل الفعلية.'
+          : 'Affiche les commerces ouverts selon leurs horaires réels.';
+
+  /// Vertical category chips — C06.
+  static String get storefrontAllVerticals =>
+      isArabic ? 'الكل' : 'Tous';
+
+  /// Favorite add/remove tooltip — C07.
+  static String get favoriteAdd =>
+      isArabic ? 'إضافة إلى المفضّلة' : 'Ajouter aux favoris';
+  static String get favoriteRemove =>
+      isArabic ? 'إزالة من المفضّلة' : 'Retirer des favoris';
 
   static String get hoursOpen => isArabic ? 'مفتوح' : 'Ouvert';
 
@@ -694,6 +768,20 @@ class AppStrings {
 
   static String get ordersTabCancelled => isArabic ? 'ملغاة' : 'Annulées';
 
+  /// C13 — compact action buttons on order list tiles.
+  static String get ordersQuickTrack => isArabic ? 'تتبّع' : 'Suivre';
+  static String get ordersQuickRate => isArabic ? 'اترك تقييمًا' : 'Laisser un avis';
+
+  /// C14 — secondary CTA label shown below the Rate button on completed orders.
+  static String get orderDetailViewStatus => isArabic ? 'الحالة' : 'Voir le statut';
+
+  /// C15 — support inline card in order detail body.
+  static String get orderDetailSupportTitle =>
+      isArabic ? 'مشكلة في هذا الطلب ؟' : 'Un problème avec cette commande ?';
+  static String get orderDetailSupportBody => isArabic
+      ? 'الإبلاغ عن مشكلة وسيتابعك فريق الدعم.'
+      : 'Signalez un problème et l\u2019équipe support vous répondra.';
+
   static String get ordersEmptyFiltered => isArabic ? 'لا توجد طلبات في هذه الفئة.' : 'Aucune commande dans cette catégorie.';
 
   static String get ordersOlderHint => isArabic ? 'قد توجد طلبات أقدم. حمّل الصفحة التالية.' : 'Des commandes plus anciennes peuvent exister. Chargez la page suivante.';
@@ -704,9 +792,99 @@ class AppStrings {
 
   static String get accountDeleteTitle => isArabic ? 'حذف حسابي' : 'Supprimer mon compte';
 
-  static String get accountDeleteBody => isArabic ? 'حذف الحساب غير متاح. SpeedyGo لا يستخدم كلمة مرور: يتم الدخول برمز SMS. لا يُرسل هذا الإجراء إلى الخادم.' : 'La suppression de compte n’est pas disponible. SpeedyGo n’utilise pas de mot de passe : la connexion se fait par code SMS. Cette action n’est pas envoyée au serveur.';
+  static String get accountDeleteWarningTitle =>
+      isArabic ? 'إجراء لا رجعة فيه' : 'Action irréversible';
 
-  static String get accountDeleteAction => isArabic ? 'حذف نهائي' : 'Supprimer définitivement';
+  static String get accountDeleteBody => isArabic
+      ? 'سيُلغى وصولك فورًا بعد تأكيد رمز SMS. لا يستخدم SpeedyGo كلمة مرور. تُحفظ الطلبات والمدفوعات والسجلات المالية بهوية مجهولة للامتثال والمقاصة.'
+      : 'Votre accès sera révoqué immédiatement après confirmation par code SMS. SpeedyGo n’utilise pas de mot de passe. Les commandes, paiements et écritures financières restent conservés sous une identité anonymisée pour la conformité et la réconciliation.';
+
+  static String get accountDeleteAction =>
+      isArabic ? 'حذف حسابي' : 'Supprimer mon compte';
+
+  static String get accountDeleteLossTitle =>
+      isArabic ? 'ما الذي ستفقده:' : 'Ce que vous allez perdre :';
+
+  static String get accountDeleteLossAccess => isArabic
+      ? 'الوصول الفوري إلى تطبيق SpeedyGo'
+      : 'Accès immédiat à l’application SpeedyGo';
+
+  static String get accountDeleteLossAddresses =>
+      isArabic ? 'عناوينك المحفوظة' : 'Vos adresses enregistrées';
+
+  static String get accountDeleteLossFavorites =>
+      isArabic ? 'المفضّلات وسلة التسوق' : 'Favoris et panier';
+
+  static String get accountDeleteLossSupport => isArabic
+      ? 'الوصول إلى تذاكر الدعم المرتبطة بالحساب'
+      : 'Accès aux tickets de support liés au compte';
+
+  static String get accountDeleteRetentionNotice => isArabic
+      ? 'تبقى الطلبات والمدفوعات والمبالغ المستردة والسجلات المالية محفوظة بهوية مجهولة. قد تحتفظ SpeedyGo ومزوّدو الرسائل بآثار تقنية محدودة وفق سياساتهم.'
+      : 'Les commandes, paiements, remboursements et écritures financières restent conservés sous une identité anonymisée. SpeedyGo et ses sous-traitants SMS peuvent conserver des traces techniques limitées selon leur politique.';
+
+  static String get accountDeleteReasonTitle =>
+      isArabic ? 'لماذا تغادرنا؟ (اختياري)' : 'Pourquoi nous quittez-vous ? (facultatif)';
+
+  static String accountDeleteReason(String id) {
+    switch (id) {
+      case 'price':
+        return isArabic ? 'الخدمة غالية جدًا' : 'Le service est trop cher';
+      case 'delivery':
+        return isArabic
+            ? 'مشاكل توصيل متكررة'
+            : 'Problèmes de livraison fréquents';
+      case 'unused':
+        return isArabic
+            ? 'لم أعد أستخدم التطبيق'
+            : 'Je n’utilise plus l’application';
+      default:
+        return isArabic ? 'سبب آخر' : 'Autre raison';
+    }
+  }
+
+  static String get accountDeleteConfirmIdentityTitle =>
+      isArabic ? 'أكّد هويتك' : 'Confirmez votre identité';
+
+  static String accountDeleteConfirmIdentityBody(String maskedPhone) => isArabic
+      ? 'اطلب رمز SMS ثم أدخله لتأكيد حذف حساب $maskedPhone.'
+      : 'Demandez un code SMS puis saisissez-le pour confirmer la suppression du compte $maskedPhone.';
+
+  static String get accountDeleteSendOtp =>
+      isArabic ? 'إرسال رمز SMS' : 'Envoyer le code SMS';
+
+  static String get accountDeleteOtpResend =>
+      isArabic ? 'إعادة إرسال الرمز' : 'Renvoyer le code';
+
+  static String accountDeleteOtpResendIn(int seconds) => isArabic
+      ? 'إعادة الإرسال خلال ${seconds.toString().padLeft(2, '0')} ث'
+      : 'Renvoyer dans 00:${seconds.toString().padLeft(2, '0')}';
+
+  static String get accountDeleteOtpHint =>
+      isArabic ? 'رمز من 6 أرقام' : 'Code à 6 chiffres';
+
+  static String get accountDeleteOtpSent =>
+      isArabic ? 'أُرسل رمز SMS.' : 'Code SMS envoyé.';
+
+  static String get accountDeleteRequestOtpFirst => isArabic
+      ? 'اطلب رمز SMS أولًا.'
+      : 'Demandez d’abord un code SMS.';
+
+  static String get accountDeletePhoneMissing => isArabic
+      ? 'رقم الهاتف غير متاح لهذه الجلسة.'
+      : 'Le numéro de téléphone est introuvable pour cette session.';
+
+  static String get accountDeleteCompletedBody => isArabic
+      ? 'تم حذف الحساب. سجلات الطلبات والمالية محفوظة بهوية مجهولة.'
+      : 'Compte supprimé. Les dossiers commandes et financiers restent conservés sous identité anonymisée.';
+
+  static String get accountDeletePendingBody => isArabic
+      ? 'طُلب الحذف. أُلغي الوصول؛ أكمل بعد انتهاء الطلبات النشطة.'
+      : 'Suppression demandée. Accès révoqué ; finalisez après la fin des commandes actives.';
+
+  static String get accountDeleteSupportHint => isArabic
+      ? 'سؤال؟ تواصل مع الدعم قبل المغادرة.'
+      : 'Une question ? Contactez notre support avant de partir.';
 
   static String get accountNotificationsSettingsTitle => isArabic ? 'الإشعارات' : 'Notifications';
 
@@ -737,6 +915,20 @@ class AppStrings {
   static String get checkoutNotesTitle => isArabic ? 'تعليمات خاصة' : 'Instructions spéciales';
 
   static String get checkoutNotesUnavailable => isArabic ? 'لا تُقبل التعليمات الخاصة عند الطلب. لا يُرسل أي حقل إلى الخادم.' : 'Les instructions spéciales ne sont pas acceptées à la commande. Aucun champ n’est envoyé au serveur.';
+
+  /// Item-level kitchen note — C10.
+  static String get productSpecialNote =>
+      isArabic ? 'ملاحظة خاصة للمطبخ' : 'Note spéciale';
+  static String get productSpecialNoteHint =>
+      isArabic
+          ? 'تعليمات خاصة للمطبخ (حساسية، طلبات الطهي…)'
+          : 'Instructions cuisine (allergies, cuisson…)';
+  static String get productSpecialNoteLimit =>
+      isArabic ? '200 حرف كحد أقصى' : '200 caractères max';
+  static String get productSpecialNoteUnavailable =>
+      isArabic
+          ? 'الملاحظات الخاصة بمستوى المنتج قيد الإعداد — لن تُرسل إلى المطبخ حتى إشعار آخر.'
+          : 'Les notes spéciales par article sont en cours d’intégration — elles ne seront pas envoyées à la cuisine pour le moment.';
 
   static String get pspStatusUnconfirmed => isArabic ? 'حالة PSP غير مؤكدة' : 'Statut PSP non confirmé';
 
@@ -891,6 +1083,22 @@ class AppStrings {
   static String get trackingNoCustomerGps => isArabic ? 'لا يستخدم SpeedyGo جهاز GPS لديك لعرض هذا التوصيل.' : 'SpeedyGo n’utilise pas votre GPS pour consulter cette livraison.';
 
   static String get trackingDeliveryCodeUnavailable => isArabic ? 'لا يوفّر الخادم رمز توصيل حاليًا.' : 'Aucun code de livraison n’est fourni par le serveur pour le moment.';
+
+  // ---------------------------------------------------------------------------
+  // CU036 — Delivery proof screen
+  // ---------------------------------------------------------------------------
+
+  static String get deliveryCodeScreenTitle => isArabic ? 'رمز التوصيل' : 'Code de livraison';
+  static String get deliveryCodeScreenSubtitle => isArabic ? 'أرِ هذا الرمز للسائق عند وصوله.' : 'Montrez ce code au livreur à son arrivée.';
+  static String get deliveryCodeShareWarning => isArabic ? 'لا تشارك هذا الرمز إلا مع السائق وجهاً لوجه. لا ترسله برسائل.' : "Ne partagez ce code qu'en face à face avec le livreur. Ne l'envoyez pas par message.";
+  static String get deliveryCodeExpiry => isArabic ? 'صالح حتى' : "Valable jusqu'au";
+  static String get deliveryCodeExpired => isArabic ? 'انتهت صلاحية الرمز' : 'Code expiré';
+  static String get deliveryCodeRegenerateLabel => isArabic ? 'الحصول على رمز جديد' : 'Obtenir un nouveau code';
+  static String get deliveryCodeRegenerateWarning => isArabic ? 'سيُلغى الرمز الحالي.' : "L'ancien code sera invalidé.";
+  static String get deliveryCodeLoadError => isArabic ? 'تعذّر تحميل رمز التوصيل.' : 'Impossible de charger le code de livraison.';
+  static String get deliveryCodeAttemptsLeft => isArabic ? 'محاولات متبقية' : 'tentatives restantes';
+  static String get deliveryCodeNotEligible => isArabic ? 'الرمز متاح بعد انطلاق التوصيل.' : 'Code disponible une fois la livraison en route.';
+  static String get deliveryCodeLoadingLabel => isArabic ? 'جاري التحميل…' : 'Chargement…';
 
   static String get trackingPickupLabel => isArabic ? 'الاستلام' : 'Retrait';
 
@@ -1105,6 +1313,29 @@ class AppStrings {
   static String promotionsExpiresOn(String date) =>
       isArabic ? 'ينتهي في $date' : 'Expire le $date';
 
+  /// C04 — upcoming / eligibility.
+  static String get promotionsUpcoming =>
+      isArabic ? 'هذا العرض لم يبدأ بعد.' : 'Cette offre n’est pas encore active.';
+
+  static String promotionsStartsOn(String date) =>
+      isArabic ? 'يبدأ في $date' : 'Disponible à partir du $date';
+
+  static String get promotionsEligibilityNote =>
+      isArabic
+          ? 'الأهلية تُحسَب عند المراجعة. اشحن السلة لمعرفة الخصم الفعلي.'
+          : 'L’éligibilité est calculée à la vérification. Ajoutez des articles au panier pour voir la remise réelle.';
+
+  
+  /// Per-card badge when server reports eligible=false (not upcoming, not expired).
+  static String get promotionsIneligible =>
+      isArabic ? 'غير مؤهل حالياً' : 'Non éligible actuellement';
+
+  /// Footer note — checkout remains final discount authority.
+  static String get promotionsCheckoutAuthority =>
+      isArabic
+          ? 'الخادم يُطَبَّق الخصم النهائي عند المراجعة.'
+          : 'La remise finale est appliquée par le serveur à la vérification.';
+
   static String get searchRecent => isArabic ? 'عمليات البحث الأخيرة' : 'Recherches récentes';
 
   static String get searchClearAll => isArabic ? 'مسح الكل' : 'Tout effacer';
@@ -1148,6 +1379,10 @@ class AppStrings {
       : 'Explorez les meilleurs commerçants d’Alger et enregistrez vos préférés.';
 
   static String get favoritesSaveError => isArabic ? 'تعذّر حفظ المفضّلة.' : 'Impossible d’enregistrer le favori.';
+
+  /// C05 — Delivery fee chip on storefront card (from address-dependent quote).
+  static String storefrontDeliveryFee(String amount) =>
+      isArabic ? 'توصيل: $amount' : 'Livraison : $amount';
 
   static String get favoritesOutOfZone => isArabic ? 'خارج منطقة التوصيل الحالية' : 'Hors zone de livraison actuelle';
 
@@ -1458,6 +1693,60 @@ class AppStrings {
   static String get useMyLocation => isArabic ? 'استخدام موقعي' : 'Utiliser ma position';
 
   static String get setAsDefault => isArabic ? 'تعيين كافتراضي' : 'Définir par défaut';
+
+  /// C02 address form hierarchy — ST-CU-026 / ST-CU-040.
+  static String get addressGpsSection =>
+      isArabic ? 'موقع التوصيل' : 'Point de livraison';
+
+  static String get addressGpsPending =>
+      isArabic ? 'لم يتم تأكيد الموقع بعد' : 'Emplacement non confirmé';
+
+  static String get addressGpsConfirmed =>
+      isArabic ? 'الموقع مؤكَّد' : 'Emplacement confirmé';
+
+  static String get addressGpsHint =>
+      isArabic
+          ? 'اضغط «اختيار على الخريطة» أو «استخدام موقعي» لتأكيد نقطة التوصيل.'
+          : 'Appuyez sur «Choisir sur la carte» ou «Utiliser ma position» pour confirmer le point de livraison.';
+
+  static String get addressDetailsSection =>
+      isArabic ? 'تفاصيل العنوان' : 'Détails de l’adresse';
+
+  static String get addressAccessSection =>
+      isArabic ? 'معلومات الوصول' : 'Informations d’accès';
+
+  static String get addressAccessHint =>
+      isArabic
+          ? 'يساعد هذا السائق في الوصول إليك.'
+          : 'Aide le livreur à vous trouver.';
+
+  static String get addressSetDefaultToggle =>
+      isArabic ? 'تعيين كعنوان افتراضي' : 'Définir comme adresse par défaut';
+
+  /// Legacy copy — recipient fields are supported; prefer [addressRecipientSection].
+  static String get addressRecipientUnavailable =>
+      isArabic
+          ? 'حقل الاسم والهاتف غير متاح في هذا الإصدار (لا يدعمه الخادم بعد).'
+          : 'Champs nom et téléphone du destinataire non disponibles (non encore supportés par le serveur).';
+
+  static String get addressRecipientSection =>
+      isArabic ? 'جهة الاستلام (اختياري)' : 'Contact destinataire (optionnel)';
+  static String get addressRecipientHint =>
+      isArabic
+          ? 'من سيستلم الطلب؟ اتركه فارغًا لاستخدام بيانات حسابك.'
+          : 'Qui reçoit la livraison ? Laissez vide pour utiliser votre compte.';
+
+  static String get addressRecipientNameField =>
+      isArabic ? 'اسم المستلم' : 'Nom du destinataire';
+
+  static String get addressRecipientNameHint =>
+      isArabic ? 'مثال: أحمد بن علي' : 'Ex: Ahmed Benali';
+
+  static String get addressRecipientPhoneField =>
+      isArabic ? 'هاتف المستلم' : 'Téléphone du destinataire';
+
+  static String get addressRecipientPhoneHint =>
+      isArabic ? 'مثال: +213 555 000 000' : 'Ex: +213 555 000 000';
 
   static String get defaultAddressBadge => isArabic ? 'افتراضي' : 'Par défaut';
 

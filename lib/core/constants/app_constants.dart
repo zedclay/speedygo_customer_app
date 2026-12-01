@@ -39,6 +39,7 @@ class ApiEndpoints {
       '/auth/sessions/$sessionId';
   static const String customerMePath = '/customer/me';
   static const String customerProfilePath = '/customer/profile';
+  static const String customerAccountDeletePath = '/customer/account';
   static const String customerCommerceVerticalsPath =
       '/customer/commerce-verticals';
   static const String customerBranchesPath = '/customer/branches';
@@ -77,6 +78,13 @@ class ApiEndpoints {
 
   static String customerOrderDeliveryPath(String orderId) =>
       '/customer/orders/$orderId/delivery';
+
+  /// CU036 — Customer delivery proof (4-digit code for Driver).
+  static String customerOrderDeliveryProofPath(String orderId) =>
+      '/customer/orders/$orderId/delivery/proof';
+
+  static String customerOrderDeliveryProofRegeneratePath(String orderId) =>
+      '/customer/orders/$orderId/delivery/proof/regenerate';
 
   static String customerOrderTrackingPath(String orderId) =>
       '/customer/orders/$orderId/tracking';

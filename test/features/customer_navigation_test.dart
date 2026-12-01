@@ -216,9 +216,9 @@ void main() {
     expect(find.text(AppStrings.previewBanner), findsOneWidget);
     router.go(AppRoutes.favorites);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ajouter un favori'));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.favoritesUnavailable), findsOneWidget);
+    expect(find.byKey(const Key('favorites-screen')), findsOneWidget);
+    expect(find.text(AppStrings.favoritesEmpty), findsOneWidget);
+    expect(find.byKey(const Key('favorites-discover')), findsOneWidget);
   });
 
   testWidgets('preview mode can open the full Home design composition', (
@@ -263,10 +263,12 @@ void main() {
     final router = GoRouter.of(tester.element(find.byType(HomeScreen)));
     router.push(AppRoutes.favorites);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ajouter un favori'));
+    expect(find.byKey(const Key('favorites-screen')), findsOneWidget);
+    expect(find.text(AppStrings.favoritesEmpty), findsOneWidget);
+    expect(find.text(AppStrings.favoritesTitle), findsWidgets);
+    // Empty-state discover CTA — does not invent a successful favorite write.
+    await tester.tap(find.byKey(const Key('favorites-discover')));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.favoritesUnavailable), findsOneWidget);
-    expect(find.text('Favoris'), findsWidgets);
   });
 
   testWidgets('order submit does not create an order', (tester) async {
@@ -282,21 +284,38 @@ void main() {
     expect(find.text(AppStrings.openPreview), findsNothing);
   });
 
-  testWidgets('account delete does not close the account', (tester) async {
+  testWidgets('account delete cancel keeps the session', (tester) async {
+    tester.view.physicalSize = const Size(375, 900) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(readyApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Supprimer mon compte'),
+      find.byKey(const Key('account-delete')),
       240,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Supprimer mon compte'));
+    await tester.tap(find.byKey(const Key('account-delete')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Supprimer définitivement'));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('account-delete-otp')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('account-delete-otp')), findsOneWidget);
+    expect(find.textContaining('Mot de passe'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('account-delete-cancel')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('account-delete-cancel')));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.deleteUnavailable), findsOneWidget);
+    expect(find.byKey(const Key('account-hub')), findsOneWidget);
     expect(find.text(AppStrings.phoneTitle), findsNothing);
   });
 

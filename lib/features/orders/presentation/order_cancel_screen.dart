@@ -151,7 +151,13 @@ class _OrderCancelScreenState extends ConsumerState<OrderCancelScreen> {
               ],
               if (order.paymentMethod == 'COD') ...[
                 const SizedBox(height: 16),
-                _infoBanner(context, AppStrings.orderCancelCodNoRefund),
+                KeyedSubtree(
+                  key: const Key('order-cancel-cod-no-refund'),
+                  child: _infoBanner(
+                    context,
+                    AppStrings.orderCancelCodNoRefund,
+                  ),
+                ),
               ],
               const SizedBox(height: 16),
               Row(

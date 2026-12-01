@@ -6,6 +6,7 @@ import 'package:speedygo_customer_app/features/auth/data/models.dart';
 abstract class CustomerClient {
   Future<CustomerMe> me();
   Future<CustomerProfile> createProfile({required String fullName});
+  Future<CustomerProfile> updateProfile({required String fullName});
 }
 
 class CustomerApi implements CustomerClient {
@@ -33,6 +34,35 @@ class CustomerApi implements CustomerClient {
         data: {'fullName': fullName},
       );
       return CustomerProfile.fromJson(response.data ?? {});
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  @override
+  Future<CustomerProfile> updateProfile({required String fullName}) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        ApiEndpoints.customerProfilePath,
+        data: {'fullName': fullName},
+      );
+      return CustomerProfile.fromJson(response.data ?? {});
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  /// C17 — OTP-gated soft delete. Body is `{ code }` only; phone comes from
+  /// the authenticated Account. OTP purpose must be AUTHENTICATE.
+  Future<CustomerAccountDeletionResult> deleteAccount({
+    required String code,
+  }) async {
+    try {
+      final response = await _dio.delete<Map<String, dynamic>>(
+        ApiEndpoints.customerAccountDeletePath,
+        data: <String, dynamic>{'code': code},
+      );
+      return CustomerAccountDeletionResult.fromJson(response.data ?? {});
     } catch (error) {
       throw mapDioError(error);
     }

@@ -7,9 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_constants.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
+import 'package:speedygo_customer_app/core/navigation/app_routes.dart';
 import 'package:speedygo_customer_app/core/utils/phone_input.dart';
 import 'package:speedygo_customer_app/core/widgets/sg_primary_button.dart';
-import 'package:speedygo_customer_app/core/widgets/sg_snackbar.dart';
 import 'package:speedygo_customer_app/features/auth/application/session_controller.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
@@ -82,10 +82,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                     IconButton(
                       tooltip: AppStrings.needHelp,
                       onPressed: () {
-                        SgSnack.info(
-                          context,
-                          message: AppStrings.helpUnavailable,
-                        );
+                        context.push(AppRoutes.loginHelp);
                       },
                       icon: const Icon(
                         Icons.help_outline,

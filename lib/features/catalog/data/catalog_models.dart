@@ -204,6 +204,7 @@ class StorefrontSummary {
     required this.hours,
     this.coverImageUrl,
     this.coverage,
+    this.estimatedDeliveryFeeMinor,
   });
 
   final String branchId;
@@ -217,10 +218,15 @@ class StorefrontSummary {
   final StorefrontHours hours;
   final String? coverImageUrl;
   final DeliveryCoverage? coverage;
+  /// Address-dependent delivery fee estimate (integer minor units as decimal
+  /// string). Populated only when the caller passes addressId to the quote
+  /// endpoint. Never invented — null means unknown.
+  final String? estimatedDeliveryFeeMinor;
 
   factory StorefrontSummary.fromJson(Map<String, dynamic> json) {
     final rawCover = json['coverImageUrl']?.toString().trim();
     final rawCoverage = json['coverage'];
+    final rawFee = json['estimatedDeliveryFeeMinor']?.toString().trim();
     return StorefrontSummary(
       branchId: _reqString(json, 'branchId'),
       branchName: _reqString(json, 'branchName'),
@@ -236,6 +242,8 @@ class StorefrontSummary {
       coverage: rawCoverage is Map
           ? DeliveryCoverage.fromJson(Map<String, dynamic>.from(rawCoverage))
           : null,
+      estimatedDeliveryFeeMinor:
+          rawFee == null || rawFee.isEmpty ? null : rawFee,
     );
   }
 }
@@ -313,6 +321,8 @@ class CatalogProduct {
     required this.priceMinor,
     this.description,
     this.imageUrl,
+    // C09: ordered gallery; cover is first.
+    this.images = const [],
   });
 
   final String productId;
@@ -321,10 +331,27 @@ class CatalogProduct {
   final String name;
   final String? description;
   final String priceMinor;
+  /// Legacy single cover URL. Prefer [images] for display.
   final String? imageUrl;
+  /// C09: Ordered gallery URLs; cover is first. Empty list = no image.
+  final List<String> images;
 
   factory CatalogProduct.fromJson(Map<String, dynamic> json) {
     final rawImage = json['imageUrl']?.toString().trim();
+    final coverUrl = rawImage == null || rawImage.isEmpty ? null : rawImage;
+    // C09: prefer `images[]` array from backend; fall back to single-cover.
+    final rawImages = json['images'];
+    final List<String> images;
+    if (rawImages is List && rawImages.isNotEmpty) {
+      images = rawImages
+          .map((e) => e?.toString().trim() ?? '')
+          .where((s) => s.isNotEmpty)
+          .toList();
+    } else if (coverUrl != null) {
+      images = [coverUrl];
+    } else {
+      images = const [];
+    }
     return CatalogProduct(
       productId: _reqString(json, 'productId'),
       branchId: _reqString(json, 'branchId'),
@@ -332,7 +359,8 @@ class CatalogProduct {
       name: _reqString(json, 'name'),
       description: json['description']?.toString(),
       priceMinor: _money(json, 'priceMinor'),
-      imageUrl: rawImage == null || rawImage.isEmpty ? null : rawImage,
+      imageUrl: coverUrl,
+      images: images,
     );
   }
 }
@@ -404,6 +432,8 @@ class CatalogProductDetail extends CatalogProduct {
     required super.priceMinor,
     super.description,
     super.imageUrl,
+    // C09: forward gallery.
+    super.images,
     required this.optionGroups,
   });
 
@@ -423,6 +453,7 @@ class CatalogProductDetail extends CatalogProduct {
       description: product.description,
       priceMinor: product.priceMinor,
       imageUrl: product.imageUrl,
+      images: product.images,
       optionGroups: raw
           .map(
             (item) => CatalogOptionGroup.fromJson(_asMap(item, 'optionGroup')),

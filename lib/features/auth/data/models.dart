@@ -104,6 +104,9 @@ class CustomerAddress {
     this.floor,
     this.entrance,
     this.landmark,
+    // C02: recipient contact — independent of the account's auth phone.
+    this.recipientName,
+    this.recipientPhone,
   });
 
   final String id;
@@ -116,6 +119,10 @@ class CustomerAddress {
   final String? floor;
   final String? entrance;
   final String? landmark;
+  /// C02: Optional name for the person at this address (e.g. a family member).
+  final String? recipientName;
+  /// C02: Optional contact phone for the recipient. NOT the account auth phone.
+  final String? recipientPhone;
 
   factory CustomerAddress.fromJson(Map<String, dynamic> json) {
     return CustomerAddress(
@@ -129,6 +136,8 @@ class CustomerAddress {
       floor: _optionalText(json['floor']),
       entrance: _optionalText(json['entrance']),
       landmark: _optionalText(json['landmark']),
+      recipientName: _optionalText(json['recipientName']),
+      recipientPhone: _optionalText(json['recipientPhone']),
     );
   }
 
@@ -143,6 +152,8 @@ class CustomerAddress {
     String? floor,
     String? entrance,
     String? landmark,
+    String? recipientName,
+    String? recipientPhone,
   }) {
     return CustomerAddress(
       id: id ?? this.id,
@@ -155,6 +166,8 @@ class CustomerAddress {
       floor: floor ?? this.floor,
       entrance: entrance ?? this.entrance,
       landmark: landmark ?? this.landmark,
+      recipientName: recipientName ?? this.recipientName,
+      recipientPhone: recipientPhone ?? this.recipientPhone,
     );
   }
 
@@ -319,6 +332,41 @@ class OtpVerifyBody {
       if (deviceId != null) 'deviceId': deviceId,
       if (deviceName != null) 'deviceName': deviceName,
     };
+  }
+}
+
+/// Response from `DELETE /customer/account`.
+class CustomerAccountDeletionResult {
+  const CustomerAccountDeletionResult({
+    required this.status,
+    required this.deleted,
+    required this.alreadyApplied,
+    required this.retentionNotice,
+    required this.sessionsRevoked,
+    this.reason,
+    this.nextStep,
+  });
+
+  final String status;
+  final bool deleted;
+  final bool alreadyApplied;
+  final String retentionNotice;
+  final int sessionsRevoked;
+  final String? reason;
+  final String? nextStep;
+
+  factory CustomerAccountDeletionResult.fromJson(Map<String, dynamic> json) {
+    return CustomerAccountDeletionResult(
+      status: json['status']?.toString() ?? 'COMPLETED',
+      deleted: json['deleted'] == true,
+      alreadyApplied: json['alreadyApplied'] == true,
+      retentionNotice: json['retentionNotice']?.toString() ?? '',
+      sessionsRevoked: json['sessionsRevoked'] is int
+          ? json['sessionsRevoked'] as int
+          : int.tryParse('${json['sessionsRevoked']}') ?? 0,
+      reason: json['reason']?.toString(),
+      nextStep: json['nextStep']?.toString(),
+    );
   }
 }
 
