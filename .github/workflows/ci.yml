@@ -3,7 +3,7 @@ name: Customer App CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, snapshot/2026-10-04-current-workspace]
   pull_request:
 
 permissions:
