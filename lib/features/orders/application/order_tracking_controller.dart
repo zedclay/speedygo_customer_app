@@ -337,6 +337,10 @@ class OrderTrackingController extends Notifier<OrderTrackingState> {
       }
       if (state.socketConnected) {
         _pollsWhileSocketDown = 0;
+        // Soft sync even when the socket reports connected: location frames can
+        // arrive via HTTP publish without a realtime event. Keeps Suivi marker
+        // movement automatic without tapping Actualiser.
+        unawaited(refresh());
         return;
       }
       _pollsWhileSocketDown += 1;

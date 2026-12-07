@@ -1079,6 +1079,9 @@ class AppStrings {
   static String get trackingRecordedAtLabel => isArabic ? 'سُجّل في' : 'Enregistrée à';
 
   static String get trackingMapUnavailable => isArabic ? 'لا توجد خريطة مُعدّة في التطبيق. يبقى تتبّع الحالة متاحًا.' : 'Aucune carte n’est configurée dans l’application. Le suivi d’état reste disponible.';
+  static String get trackingRouteUnavailable => isArabic
+      ? 'تعذّر تحميل مسار الطريق. يبقى تتبّع المندوب متاحًا.'
+      : 'Itinéraire routier indisponible. Le suivi du livreur reste affiché.';
 
   static String get trackingNoCustomerGps => isArabic ? 'لا يستخدم SpeedyGo جهاز GPS لديك لعرض هذا التوصيل.' : 'SpeedyGo n’utilise pas votre GPS pour consulter cette livraison.';
 
