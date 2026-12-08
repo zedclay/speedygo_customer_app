@@ -10,6 +10,7 @@ import 'package:speedygo_customer_app/core/navigation/nav_actions.dart';
 import 'package:speedygo_customer_app/features/orders/application/order_tracking_controller.dart';
 import 'package:speedygo_customer_app/features/orders/data/order_models.dart';
 import 'package:speedygo_customer_app/features/orders/data/tracking_models.dart';
+import 'package:speedygo_customer_app/features/orders/presentation/widgets/tracking_live_map.dart';
 
 /// Soft lift from Stitch tracking artboards (`suivi_de_commande_speedygo`, etc.).
 const _kTrackingCardShadow = BoxShadow(
@@ -178,8 +179,11 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
             const SizedBox(height: 16),
             _statusDetails(context, tracking),
           ],
+          // Map focus always mounts the location panel so Suivi can show
+          // LIVE marker/route or the unavailable state without a manual refresh.
           if (tracking.focus == OrderTrackingFocus.map ||
-              tracking.tracking?.location != null) ...[
+              tracking.tracking?.location != null ||
+              tracking.focus == OrderTrackingFocus.overview) ...[
             const SizedBox(height: 16),
             _locationPanel(context, tracking),
           ],
@@ -514,6 +518,13 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   Widget _locationPanel(BuildContext context, OrderTrackingState tracking) {
     final snapshot = tracking.tracking;
     final location = snapshot?.location;
+    final delivery = tracking.delivery;
+    final dropoff = delivery?.dropoff;
+    final stageTerminal = orderTrackingStageIsTerminal(tracking.stage);
+    final showLiveMap = !stageTerminal &&
+        location != null &&
+        dropoff != null &&
+        snapshot?.status == 'LIVE';
     return DecoratedBox(
       key: const Key('tracking-location-panel'),
       decoration: _cardDecoration(),
@@ -529,20 +540,30 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              AppStrings.trackingMapUnavailable,
-              key: const Key('tracking-map-unavailable'),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.onSurfaceVariant,
+            if (showLiveMap)
+              TrackingLiveMap(
+                driverLatitude: location.latitude,
+                driverLongitude: location.longitude,
+                dropoffLatitude: dropoff.latitude,
+                dropoffLongitude: dropoff.longitude,
+                recordedAt: location.recordedAt,
+              )
+            else ...[
+              Text(
+                AppStrings.trackingMapUnavailable,
+                key: const Key('tracking-map-unavailable'),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              AppStrings.trackingNoCustomerGps,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.onSurfaceVariant,
+              const SizedBox(height: 4),
+              Text(
+                AppStrings.trackingNoCustomerGps,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
-            ),
+            ],
             if (snapshot != null) ...[
               const SizedBox(height: 12),
               Text(
@@ -567,7 +588,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                 ),
               ],
             ],
-            if (location != null) ...[
+            if (!showLiveMap && location != null) ...[
               const SizedBox(height: 8),
               Text(
                 AppStrings.trackingPositionUpdated,

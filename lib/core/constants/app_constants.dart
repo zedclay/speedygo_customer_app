@@ -57,6 +57,7 @@ class ApiEndpoints {
   static const String geoPlacesAutocompletePath = '/geo/places/autocomplete';
   static const String geoPlacesDetailsPath = '/geo/places/details';
   static const String geoReverseGeocodePath = '/geo/geocode/reverse';
+  static const String geoRoutingPath = '/geo/routing';
 
   static String customerAddressPath(String addressId) =>
       '/customer/addresses/$addressId';

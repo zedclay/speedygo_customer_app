@@ -137,6 +137,74 @@ class GeoClient {
       throw parsed;
     }
   }
+
+  /// Road route via Nest Geoapify proxy. Server key never leaves the backend.
+  Future<RouteGeometry> routeDrive({
+    required double fromLatitude,
+    required double fromLongitude,
+    required double toLatitude,
+    required double toLongitude,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiEndpoints.geoRoutingPath,
+        queryParameters: {
+          'fromLatitude': fromLatitude,
+          'fromLongitude': fromLongitude,
+          'toLatitude': toLatitude,
+          'toLongitude': toLongitude,
+        },
+      );
+      final data = response.data;
+      final raw = data?['coordinates'];
+      final coords = <RouteCoordinate>[];
+      if (raw is List) {
+        for (final row in raw) {
+          if (row is! Map) continue;
+          final lat = (row['latitude'] as num?)?.toDouble();
+          final lng = (row['longitude'] as num?)?.toDouble();
+          if (lat == null || lng == null) continue;
+          coords.add(RouteCoordinate(latitude: lat, longitude: lng));
+        }
+      }
+      return RouteGeometry(
+        configured: data?['configured'] == true,
+        distanceMeters: (data?['distanceMeters'] as num?)?.toDouble(),
+        durationSeconds: (data?['durationSeconds'] as num?)?.toDouble(),
+        coordinates: coords,
+      );
+    } on DioException catch (error) {
+      final parsed = mapDioError(error);
+      if (parsed.code == 'GEO_ROUTING_NOT_CONFIGURED') {
+        throw const RoutingNotConfiguredException();
+      }
+      if (parsed.code == 'GEO_GEOCODING_NOT_CONFIGURED') {
+        throw const GeocodingNotConfiguredException();
+      }
+      throw parsed;
+    }
+  }
+}
+
+class RouteCoordinate {
+  const RouteCoordinate({required this.latitude, required this.longitude});
+
+  final double latitude;
+  final double longitude;
+}
+
+class RouteGeometry {
+  const RouteGeometry({
+    required this.configured,
+    required this.coordinates,
+    this.distanceMeters,
+    this.durationSeconds,
+  });
+
+  final bool configured;
+  final double? distanceMeters;
+  final double? durationSeconds;
+  final List<RouteCoordinate> coordinates;
 }
 
 class GeocodingNotConfiguredException extends ApiException {
@@ -144,5 +212,13 @@ class GeocodingNotConfiguredException extends ApiException {
     : super(
         'Address search is not configured',
         code: 'GEO_GEOCODING_NOT_CONFIGURED',
+      );
+}
+
+class RoutingNotConfiguredException extends ApiException {
+  const RoutingNotConfiguredException()
+    : super(
+        'Road routing is not configured',
+        code: 'GEO_ROUTING_NOT_CONFIGURED',
       );
 }
