@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speedygo_customer_app/core/constants/app_constants.dart';
+import 'package:speedygo_customer_app/core/media/authenticated_media_byte_cache.dart';
 import 'package:speedygo_customer_app/core/navigation/app_locale.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
 import 'package:speedygo_customer_app/core/errors/app_exception.dart';
@@ -300,6 +301,7 @@ class SessionController extends Notifier<SessionState> {
     final generation = state.generation + 1;
     ref.read(sessionEpochProvider).value = generation;
     ref.read(tokenCacheProvider).current = null;
+    ref.read(authenticatedMediaByteCacheProvider).clear();
     await _store.clear();
     var serverConfirmed = false;
     if (previous != null) {
@@ -335,6 +337,7 @@ class SessionController extends Notifier<SessionState> {
     final generation = state.generation + 1;
     ref.read(sessionEpochProvider).value = generation;
     ref.read(tokenCacheProvider).current = null;
+    ref.read(authenticatedMediaByteCacheProvider).clear();
     await _store.clear();
     state = SessionState(
       phase: SessionPhase.signedOut,
@@ -375,6 +378,7 @@ class SessionController extends Notifier<SessionState> {
     final generation = state.generation + 1;
     ref.read(sessionEpochProvider).value = generation;
     ref.read(tokenCacheProvider).current = null;
+    ref.read(authenticatedMediaByteCacheProvider).clear();
     await _store.clear();
     unawaited(
       ref
