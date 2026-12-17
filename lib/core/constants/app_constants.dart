@@ -89,6 +89,18 @@ class ApiEndpoints {
   static String customerOrderTrackingPath(String orderId) =>
       '/customer/orders/$orderId/tracking';
 
+  static String customerOrderRecipientPresencePath(String orderId) =>
+      '/customer/orders/$orderId/recipient-presence';
+
+  static String customerOrderRecipientPresenceStartPath(String orderId) =>
+      '/customer/orders/$orderId/recipient-presence/start';
+
+  static String customerOrderRecipientPresenceStopPath(String orderId) =>
+      '/customer/orders/$orderId/recipient-presence/stop';
+
+  static String customerOrderRecipientPresenceLocationPath(String orderId) =>
+      '/customer/orders/$orderId/recipient-presence/location';
+
   static String customerOrderPaymentPath(String orderId) =>
       '/customer/orders/$orderId/payment';
 
@@ -133,4 +145,6 @@ class ApiEndpoints {
   static const String trackingLocationEvent = 'tracking:location';
   static const String trackingStatusEvent = 'tracking:status';
   static const String trackingErrorEvent = 'tracking:error';
+
+  static const String recipientLocationUpdateEvent = 'recipient:location:update';
 }

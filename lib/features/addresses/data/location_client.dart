@@ -7,10 +7,24 @@ import 'package:speedygo_customer_app/core/errors/app_exception.dart';
 enum LocationAccess { granted, denied, deniedForever, servicesDisabled }
 
 class DeviceLocation {
-  const DeviceLocation({required this.latitude, required this.longitude});
+  const DeviceLocation({
+    required this.latitude,
+    required this.longitude,
+    this.accuracyMeters,
+  });
 
   final double latitude;
   final double longitude;
+  final double? accuracyMeters;
+
+  /// Soft threshold for checkout "use current position" guidance.
+  bool get isSufficientlyAccurate {
+    final accuracy = accuracyMeters;
+    if (accuracy == null) {
+      return true;
+    }
+    return accuracy <= 100;
+  }
 }
 
 class LocationUnavailableException extends UnexpectedException {
@@ -69,6 +83,7 @@ class GeolocatorLocationClient implements LocationClient {
       return DeviceLocation(
         latitude: position.latitude,
         longitude: position.longitude,
+        accuracyMeters: position.accuracy,
       );
     } on MissingPluginException {
       throw const LocationUnavailableException();
