@@ -27,6 +27,8 @@ class CatalogSearchState {
     this.tab = SearchHitTab.storefronts,
     this.openNow = false,
     this.recents = const [],
+    this.serverNextOffset = 0,
+    this.serverTotal = 0,
   });
 
   final String rawQuery;
@@ -39,13 +41,11 @@ class CatalogSearchState {
   final bool openNow;
   final List<String> recents;
 
-  bool get hasMore {
-    final page = this.page;
-    if (page == null) {
-      return false;
-    }
-    return page.items.length < page.total;
-  }
+  /// Server paging cursor; [page] holds only hits kept by the local tab filter.
+  final int serverNextOffset;
+  final int serverTotal;
+
+  bool get hasMore => page != null && serverNextOffset < serverTotal;
 
   int get activeFilterCount => openNow ? 1 : 0;
 
@@ -62,6 +62,8 @@ class CatalogSearchState {
     SearchHitTab? tab,
     bool? openNow,
     List<String>? recents,
+    int? serverNextOffset,
+    int? serverTotal,
     bool clearPage = false,
     bool clearError = false,
     bool clearLoadMoreError = false,
@@ -78,6 +80,8 @@ class CatalogSearchState {
       tab: tab ?? this.tab,
       openNow: openNow ?? this.openNow,
       recents: recents ?? this.recents,
+      serverNextOffset: serverNextOffset ?? this.serverNextOffset,
+      serverTotal: serverTotal ?? this.serverTotal,
     );
   }
 }
@@ -239,15 +243,55 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
   }
 
   CatalogQuery _query({int offset = 0}) {
-    return CatalogQuery(
-      limit: 50,
-      offset: offset,
-      openNow: state.openNow,
-      addressId: effectiveCatalogAddressId(
-        book: ref.read(addressBookProvider),
-        selection: ref.read(addressSelectionProvider),
-      ),
-      hitType: state.hitType,
+    // Pagination only — search ignores addressId/hitType/openNow server-side;
+    // tabs and open-now are applied locally so mixed hits still surface.
+    return CatalogQuery(limit: 50, offset: offset);
+  }
+
+  List<CatalogSearchHit> _filterHits(List<CatalogSearchHit> items) {
+    final wantStorefronts = state.tab == SearchHitTab.storefronts;
+    return [
+      for (final item in items)
+        if (wantStorefronts
+            ? item.type == CatalogHitType.storefront &&
+                (!state.openNow ||
+                    (item.storefront?.hours.isOpenNow ?? false))
+            : item.type == CatalogHitType.product)
+          item,
+    ];
+  }
+
+  /// Prefer the tab that actually has hits so "Bread" is not empty on Magasins.
+  SearchHitTab _tabForResults(List<CatalogSearchHit> items) {
+    final filtered = _filterHits(items);
+    if (filtered.isNotEmpty) {
+      return state.tab;
+    }
+    final hasStores = items.any((i) => i.type == CatalogHitType.storefront);
+    final hasProducts = items.any((i) => i.type == CatalogHitType.product);
+    if (state.tab == SearchHitTab.storefronts && hasProducts) {
+      return SearchHitTab.products;
+    }
+    if (state.tab == SearchHitTab.products && hasStores) {
+      return SearchHitTab.storefronts;
+    }
+    return state.tab;
+  }
+
+  CatalogPage<CatalogSearchHit> _presentPage(
+    CatalogPage<CatalogSearchHit> page,
+  ) {
+    final tab = _tabForResults(page.items);
+    if (tab != state.tab) {
+      state = state.copyWith(tab: tab);
+    }
+    final items = _filterHits(page.items);
+    return CatalogPage(
+      items: items,
+      limit: page.limit,
+      offset: page.offset,
+      total: items.length,
+      coverage: page.coverage,
     );
   }
 
@@ -276,10 +320,13 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
       if (seq != _seq || !ref.mounted) {
         return;
       }
+      final presented = _presentPage(page);
       state = state.copyWith(
-        phase: page.items.isEmpty ? SearchPhase.empty : SearchPhase.data,
-        page: page,
+        phase: presented.items.isEmpty ? SearchPhase.empty : SearchPhase.data,
+        page: presented,
         recents: recents,
+        serverNextOffset: page.offset + page.items.length,
+        serverTotal: page.total,
         loadingMore: false,
         clearError: true,
         clearLoadMoreError: true,
@@ -319,20 +366,23 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
           .read(catalogApiProvider)
           .search(
             normalized,
-            query: _query(offset: current.items.length),
+            query: _query(offset: state.serverNextOffset),
           );
       if (seq != _seq) {
         return;
       }
-      final merged = appendUniqueById(current.items, page.items, _hitId);
+      final presented = _presentPage(page);
+      final merged = appendUniqueById(current.items, presented.items, _hitId);
       state = state.copyWith(
         phase: merged.isEmpty ? SearchPhase.empty : SearchPhase.data,
         page: CatalogPage(
           items: merged,
           limit: page.limit,
           offset: 0,
-          total: page.total,
+          total: merged.length,
         ),
+        serverNextOffset: state.serverNextOffset + page.items.length,
+        serverTotal: page.total,
         loadingMore: false,
         clearLoadMoreError: true,
       );

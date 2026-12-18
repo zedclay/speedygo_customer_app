@@ -89,8 +89,8 @@ void main() {
     expect(find.text(AppStrings.trackingCancelledBody), findsOneWidget);
     expect(find.text(AppStrings.trackingCompletedTitle), findsNothing);
     expect(find.byKey(const Key('tracking-reference')), findsOneWidget);
-    expect(find.text('#${detail.publicReference}'), findsOneWidget);
-    expect(find.text(detail.publicReference), findsNothing);
+    // No orderReference from an older backend: fall back to publicReference.
+    expect(find.text(detail.publicReference), findsOneWidget);
   });
 
   test('ORDER_NOT_FOUND on delivery surfaces error', () async {
@@ -117,10 +117,10 @@ void main() {
     expect(state.errorMessage, isNotNull);
   });
 
-  testWidgets('waiting merchant keeps one hashed public reference', (
+  testWidgets('waiting merchant shows the short order reference once', (
     tester,
   ) async {
-    final detail = sampleOrderDetail();
+    final detail = sampleOrderDetail(orderReference: 'SG-000123');
     final orders = FakeOrdersClient()
       ..details[detail.id] = detail
       ..delivery = null;
@@ -144,7 +144,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text(AppStrings.trackingAwaitingMerchantTitle), findsOneWidget);
     expect(find.byKey(const Key('tracking-reference')), findsOneWidget);
-    expect(find.text('#${detail.publicReference}'), findsOneWidget);
+    expect(find.text('SG-000123'), findsOneWidget);
     expect(find.text(detail.publicReference), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     container.dispose();

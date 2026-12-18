@@ -143,18 +143,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('search-result-count')), findsOneWidget);
     expect(find.text('Café Central'), findsWidgets);
-    expect(catalog.lastSearchQuery?.hitType, 'STOREFRONT');
+    expect(catalog.lastSearchQuery?.hitType, isNull);
 
     await tester.tap(find.text(AppStrings.searchProductsTab));
     await tester.pumpAndSettle();
-    expect(catalog.lastSearchQuery?.hitType, 'PRODUCT');
+    expect(catalog.lastSearchQuery?.hitType, isNull);
     expect(find.text('Espresso'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('search-filters-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('search-filter-open-now')));
     await tester.pumpAndSettle();
-    expect(catalog.lastSearchQuery?.openNow, isTrue);
+    expect(catalog.lastSearchQuery?.openNow, isFalse);
 
     await tester.tap(find.byKey(const Key('search-clear-query')));
     await tester.pumpAndSettle();
@@ -173,7 +173,7 @@ void main() {
 
     await tester.tap(find.text(AppStrings.searchProductsTab));
     await tester.pumpAndSettle();
-    expect(catalog.lastSearchQuery?.hitType, 'PRODUCT');
+    expect(catalog.lastSearchQuery?.hitType, isNull);
 
     await tester.tap(find.byKey(const Key('search-clear-query')));
     await tester.pumpAndSettle();

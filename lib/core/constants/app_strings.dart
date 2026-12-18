@@ -740,7 +740,11 @@ class AppStrings {
 
   static String get orderDetailTitle => isArabic ? 'طلبي' : 'Ma commande';
 
-  static String get orderReferenceLabel => isArabic ? 'المرجع' : 'Référence';
+  static String get orderReferenceLabel => isArabic ? 'رقم الطلب' : 'Référence commande';
+
+  static String get orderReferenceCopy => isArabic ? 'نسخ رقم الطلب' : 'Copier la référence';
+
+  static String get orderReferenceCopied => isArabic ? 'تم نسخ رقم الطلب' : 'Référence copiée';
 
   static String get orderStatusLabel => isArabic ? 'الحالة' : 'Statut';
 
