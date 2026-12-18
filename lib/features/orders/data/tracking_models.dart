@@ -161,6 +161,7 @@ class CustomerDeliveryDetail {
     required this.id,
     required this.orderId,
     required this.publicReference,
+    this.orderReference,
     required this.status,
     required this.orderStatus,
     required this.fulfillmentStatus,
@@ -181,6 +182,7 @@ class CustomerDeliveryDetail {
   final String id;
   final String orderId;
   final String publicReference;
+  final String? orderReference;
   final String status;
   final String orderStatus;
   final String fulfillmentStatus;
@@ -197,6 +199,8 @@ class CustomerDeliveryDetail {
   final String? deliveryFeeMinor;
   final List<DeliveryEvent> events;
 
+  String get displayReference => orderReference ?? publicReference;
+
   bool get isTerminal => terminalDeliveryStatuses.contains(status);
 
   /// Compatibility shim for callers that only need status.
@@ -204,6 +208,7 @@ class CustomerDeliveryDetail {
     id: id,
     orderId: orderId,
     publicReference: publicReference,
+    orderReference: orderReference,
     status: status,
   );
 
@@ -216,6 +221,7 @@ class CustomerDeliveryDetail {
       id: orderReqString(json, 'id'),
       orderId: orderReqString(json, 'orderId'),
       publicReference: orderReqString(json, 'publicReference'),
+      orderReference: orderOptReference(json),
       status: orderReqString(json, 'status'),
       orderStatus: orderReqString(json, 'orderStatus'),
       fulfillmentStatus: orderReqString(json, 'fulfillmentStatus'),

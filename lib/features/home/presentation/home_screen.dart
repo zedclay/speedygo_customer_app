@@ -269,7 +269,7 @@ class HomeScreen extends ConsumerWidget {
                 right: HomeLayout.margin,
                 bottom: 16,
                 child: HomeActiveOrderCard(
-                  publicReference: activeOrder.publicReference,
+                  publicReference: activeOrder.displayReference,
                   statusLabel: activeOrder.statusLabel,
                   onTap: () => context.push(
                     AppRoutes.orderTracking(activeOrder.orderId),

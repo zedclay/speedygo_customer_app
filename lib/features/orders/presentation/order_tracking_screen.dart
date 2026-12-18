@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speedygo_customer_app/core/widgets/order_reference.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
-import 'package:speedygo_customer_app/core/widgets/bidi_ltr.dart';
 import 'package:speedygo_customer_app/core/widgets/money_text.dart';
 import 'package:speedygo_customer_app/core/navigation/app_routes.dart';
 import 'package:speedygo_customer_app/core/navigation/nav_actions.dart';
 import 'package:speedygo_customer_app/features/orders/application/order_tracking_controller.dart';
+import 'package:speedygo_customer_app/features/orders/application/recipient_presence_controller.dart';
 import 'package:speedygo_customer_app/features/orders/data/order_models.dart';
 import 'package:speedygo_customer_app/features/orders/data/tracking_models.dart';
 import 'package:speedygo_customer_app/features/orders/presentation/widgets/tracking_live_map.dart';
@@ -191,9 +192,19 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
             const SizedBox(height: 16),
             _addresses(context, tracking.delivery!),
           ],
+          if (_canSharePresence(tracking.delivery?.status)) ...[
+            const SizedBox(height: 16),
+            _RecipientPresenceCard(orderId: widget.orderId),
+          ],
         ],
       ),
     );
+  }
+
+  bool _canSharePresence(String? deliveryStatus) {
+    return deliveryStatus == 'PICKED_UP' ||
+        deliveryStatus == 'IN_TRANSIT' ||
+        deliveryStatus == 'ARRIVED_CUSTOMER';
   }
 
   Widget _hero(BuildContext context, OrderTrackingStage stage) {
@@ -336,13 +347,11 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                       color: AppColors.onSurfaceVariant,
                     ),
                   ),
-                  BidiLtr(
-                    child: Text(
-                      '#${order.publicReference}',
-                      key: const Key('tracking-reference'),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  OrderReferenceText(
+                    order.displayReference,
+                    key: const Key('tracking-reference'),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -789,6 +798,101 @@ class _VerticalTimelineRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RecipientPresenceCard extends ConsumerWidget {
+  const _RecipientPresenceCard({required this.orderId});
+
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final presence = ref.watch(recipientPresenceControllerProvider(orderId));
+    final notifier =
+        ref.read(recipientPresenceControllerProvider(orderId).notifier);
+    return DecoratedBox(
+      key: const Key('recipient-presence-card'),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [_kTrackingCardShadow],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              AppStrings.recipientShareTitle,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              AppStrings.recipientShareBody,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              AppStrings.recipientShareViewer,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            if (presence.sharing) ...[
+              const SizedBox(height: 8),
+              Text(
+                '${AppStrings.recipientShareActive}'
+                '${presence.remainingLabel == null || presence.remainingLabel!.isEmpty ? '' : ' · ${AppStrings.recipientShareRemaining} ${presence.remainingLabel}'}',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+              ),
+            ],
+            if (presence.snapshot?.status == 'ENDED') ...[
+              const SizedBox(height: 8),
+              Text(
+                AppStrings.recipientShareEnded,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+              ),
+            ],
+            if (presence.error != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                presence.error!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.error,
+                    ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            if (presence.sharing)
+              OutlinedButton(
+                key: const Key('recipient-presence-stop'),
+                onPressed: presence.loading ? null : notifier.stopSharing,
+                child: Text(AppStrings.recipientShareStop),
+              )
+            else
+              FilledButton(
+                key: const Key('recipient-presence-start'),
+                onPressed: presence.loading ? null : notifier.startSharing,
+                child: presence.loading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(AppStrings.recipientShareStart),
+              ),
+          ],
+        ),
       ),
     );
   }

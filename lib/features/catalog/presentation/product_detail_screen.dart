@@ -532,6 +532,7 @@ class _ProductImageGalleryState extends State<_ProductImageGallery> {
         height: widget.height,
         radius: 0,
         icon: Icons.lunch_dining_outlined,
+        preferCardVariant: false,
       );
     }
 
@@ -551,6 +552,7 @@ class _ProductImageGalleryState extends State<_ProductImageGallery> {
             height: widget.height,
             radius: 0,
             icon: Icons.lunch_dining_outlined,
+            preferCardVariant: false,
           ),
         ),
         // Dots indicator

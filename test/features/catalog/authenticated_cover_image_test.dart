@@ -98,6 +98,14 @@ void main() {
       isCustomerCatalogImageContentType('application/json; charset=utf-8'),
       isFalse,
     );
+    expect(
+      customerCatalogImageRequestPath('/customer/branches/x/cover', card: true),
+      '/customer/branches/x/cover?variant=card',
+    );
+    expect(
+      customerCatalogImageRequestPath('/customer/branches/x/cover', card: false),
+      '/customer/branches/x/cover',
+    );
   });
 
   testWidgets('missing cover uses placeholder', (tester) async {
@@ -145,9 +153,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          coverImageBytesProvider.overrideWith((ref, path) async {
-            throw Exception('network');
-          }),
+          coverImageBytesProvider.overrideWith(
+            (ref, path) => Future<Uint8List?>.error(Exception('network')),
+          ),
         ],
         child: const MaterialApp(
           home: AuthenticatedCoverImage(

@@ -38,6 +38,7 @@ OrderPage orderPage(List<OrderSummary> items) {
 OrderDetail sampleOrderDetail({
   String id = activeOrderId,
   String publicReference = activeOrderReference,
+  String? orderReference,
   String status = 'CREATED',
   String fulfillmentStatus = 'PENDING_ACCEPTANCE',
   String paymentMethod = 'COD',
@@ -50,6 +51,7 @@ OrderDetail sampleOrderDetail({
   return OrderDetail(
     id: id,
     publicReference: publicReference,
+    orderReference: orderReference,
     status: status,
     fulfillmentStatus: fulfillmentStatus,
     paymentMethod: paymentMethod,

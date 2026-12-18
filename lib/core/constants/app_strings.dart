@@ -740,7 +740,11 @@ class AppStrings {
 
   static String get orderDetailTitle => isArabic ? 'طلبي' : 'Ma commande';
 
-  static String get orderReferenceLabel => isArabic ? 'المرجع' : 'Référence';
+  static String get orderReferenceLabel => isArabic ? 'رقم الطلب' : 'Référence commande';
+
+  static String get orderReferenceCopy => isArabic ? 'نسخ رقم الطلب' : 'Copier la référence';
+
+  static String get orderReferenceCopied => isArabic ? 'تم نسخ رقم الطلب' : 'Référence copiée';
 
   static String get orderStatusLabel => isArabic ? 'الحالة' : 'Statut';
 
@@ -1065,6 +1069,31 @@ class AppStrings {
   static String get trackingStaleHint => isArabic ? 'موقع المندوب لم يعد حديثًا. لا يُختلق أي تنقّل.' : 'La position du livreur n’est plus fraîche. Aucun déplacement inventé.';
 
   static String get trackingLive => isArabic ? 'موقع محدَّث' : 'Position à jour';
+
+  static String get recipientShareTitle =>
+      isArabic ? 'مشاركة موقعي مباشرة' : 'Partager ma position en direct';
+
+  static String get recipientShareBody => isArabic
+      ? 'يرى المندوب المعيَّن موقعك الحالي لمساعدته على إيجادك قرب نقطة التسليم. يمكنك الإيقاف في أي وقت.'
+      : 'Le livreur assigné voit votre position actuelle pour vous trouver près du point de livraison. Vous pouvez arrêter à tout moment.';
+
+  static String get recipientShareStart =>
+      isArabic ? 'بدء المشاركة' : 'Démarrer le partage';
+
+  static String get recipientShareStop =>
+      isArabic ? 'إيقاف المشاركة' : 'Arrêter le partage';
+
+  static String get recipientShareViewer =>
+      isArabic ? 'المستلم: مندوب التوصيل المعيَّن' : 'Destinataire : livreur assigné';
+
+  static String get recipientShareRemaining =>
+      isArabic ? 'الوقت المتبقي' : 'Temps restant';
+
+  static String get recipientShareActive =>
+      isArabic ? 'المشاركة نشطة' : 'Partage actif';
+
+  static String get recipientShareEnded =>
+      isArabic ? 'انتهت المشاركة' : 'Partage terminé';
 
   static String get trackingStale => isArabic ? 'موقع قديم' : 'Position ancienne';
 
@@ -1694,6 +1723,16 @@ class AppStrings {
   static String get addressDefaultHint => isArabic ? 'لتغيير العنوان الافتراضي، استخدم «تعيين كافتراضي» في قائمة العناوين.' : 'Pour changer l’adresse par défaut, utilisez « Définir par défaut » dans la liste des adresses.';
 
   static String get useMyLocation => isArabic ? 'استخدام موقعي' : 'Utiliser ma position';
+
+  static String get useMyCurrentPosition =>
+      isArabic ? 'استخدام موقعي الحالي' : 'Utiliser ma position actuelle';
+
+  static String get checkoutDropoffPointLabel =>
+      isArabic ? 'نقطة التسليم' : 'Point de livraison';
+
+  static String get checkoutGpsLowAccuracy => isArabic
+      ? 'دقة الموقع غير كافية. عدّل الدبوس على الخريطة ثم أكّد.'
+      : 'Précision GPS insuffisante. Ajustez l’épingle sur la carte, puis confirmez.';
 
   static String get setAsDefault => isArabic ? 'تعيين كافتراضي' : 'Définir par défaut';
 

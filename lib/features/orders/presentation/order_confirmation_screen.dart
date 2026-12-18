@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speedygo_customer_app/core/widgets/order_reference.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
 import 'package:speedygo_customer_app/core/widgets/money_text.dart';
@@ -257,7 +258,7 @@ class _SuccessBody extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${AppStrings.orderReferenceLabel}: ${order.publicReference}',
+            '${AppStrings.orderReferenceLabel} : ${ltrReference(order.displayReference)}',
             key: const Key('order-confirmation-reference'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(

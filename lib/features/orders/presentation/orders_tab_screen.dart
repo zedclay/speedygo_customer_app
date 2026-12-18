@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speedygo_customer_app/core/widgets/order_reference.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
 import 'package:speedygo_customer_app/core/money/money_format.dart';
@@ -232,10 +233,9 @@ class _OrderTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(
-                        order.publicReference,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      child: OrderReferenceText(
+                        order.displayReference,
+                        key: const Key('orders-list-reference'),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),

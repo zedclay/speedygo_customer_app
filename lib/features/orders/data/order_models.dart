@@ -33,6 +33,12 @@ String orderReqString(Map<String, dynamic> json, String key) {
   return value;
 }
 
+/// Short `SG-000123` reference; null when an older backend omits it.
+String? orderOptReference(Map<String, dynamic> json) {
+  final value = json['orderReference']?.toString().trim();
+  return value == null || value.isEmpty ? null : value;
+}
+
 int orderReqInt(Map<String, dynamic> json, String key) {
   final value = json[key];
   if (value is int) {
@@ -48,6 +54,7 @@ class OrderSummary {
   const OrderSummary({
     required this.id,
     required this.publicReference,
+    this.orderReference,
     required this.status,
     required this.fulfillmentStatus,
     required this.paymentMethod,
@@ -57,6 +64,11 @@ class OrderSummary {
 
   final String id;
   final String publicReference;
+
+  /// Short human reference for display, copy and support. Actions use ids.
+  final String? orderReference;
+
+  String get displayReference => orderReference ?? publicReference;
   final String status;
   final String fulfillmentStatus;
   final String paymentMethod;
@@ -73,6 +85,7 @@ class OrderSummary {
     return OrderSummary(
       id: orderReqString(json, 'id'),
       publicReference: orderReqString(json, 'publicReference'),
+      orderReference: orderOptReference(json),
       status: orderReqString(json, 'status'),
       fulfillmentStatus: orderReqString(json, 'fulfillmentStatus'),
       paymentMethod: orderReqString(json, 'paymentMethod'),
@@ -118,12 +131,18 @@ class CustomerDelivery {
     required this.id,
     required this.orderId,
     required this.publicReference,
+    this.orderReference,
     required this.status,
   });
 
   final String id;
   final String orderId;
   final String publicReference;
+
+  /// Short human reference for display, copy and support. Actions use ids.
+  final String? orderReference;
+
+  String get displayReference => orderReference ?? publicReference;
   final String status;
 
   bool get isTerminal => terminalDeliveryStatuses.contains(status);
@@ -133,6 +152,7 @@ class CustomerDelivery {
       id: orderReqString(json, 'id'),
       orderId: orderReqString(json, 'orderId'),
       publicReference: orderReqString(json, 'publicReference'),
+      orderReference: orderOptReference(json),
       status: orderReqString(json, 'status'),
     );
   }
@@ -142,6 +162,7 @@ class ActiveOrderSnapshot {
   const ActiveOrderSnapshot({
     required this.orderId,
     required this.publicReference,
+    this.orderReference,
     required this.fulfillmentStatus,
     required this.orderStatus,
     this.deliveryStatus,
@@ -149,6 +170,11 @@ class ActiveOrderSnapshot {
 
   final String orderId;
   final String publicReference;
+
+  /// Short human reference for display, copy and support. Actions use ids.
+  final String? orderReference;
+
+  String get displayReference => orderReference ?? publicReference;
   final String fulfillmentStatus;
   final String orderStatus;
   final String? deliveryStatus;
@@ -358,6 +384,7 @@ class OrderDetail {
   const OrderDetail({
     required this.id,
     required this.publicReference,
+    this.orderReference,
     required this.status,
     required this.fulfillmentStatus,
     required this.paymentMethod,
@@ -370,6 +397,11 @@ class OrderDetail {
 
   final String id;
   final String publicReference;
+
+  /// Short human reference for display, copy and support. Actions use ids.
+  final String? orderReference;
+
+  String get displayReference => orderReference ?? publicReference;
   final String status;
   final String fulfillmentStatus;
   final String paymentMethod;
@@ -396,6 +428,7 @@ class OrderDetail {
     return OrderDetail(
       id: orderReqString(json, 'id'),
       publicReference: orderReqString(json, 'publicReference'),
+      orderReference: orderOptReference(json),
       status: orderReqString(json, 'status'),
       fulfillmentStatus: orderReqString(json, 'fulfillmentStatus'),
       paymentMethod: orderReqString(json, 'paymentMethod'),

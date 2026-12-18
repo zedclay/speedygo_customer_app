@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:speedygo_customer_app/core/widgets/order_reference.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
 import 'package:speedygo_customer_app/features/home/presentation/widgets/home_chrome.dart';
@@ -64,10 +65,8 @@ class HomeActiveOrderCard extends StatelessWidget {
                             ),
                           ),
                           Flexible(
-                            child: Text(
+                            child: OrderReferenceText(
                               publicReference,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.end,
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
