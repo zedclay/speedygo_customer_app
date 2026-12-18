@@ -314,7 +314,7 @@ class _LinkedOrderCard extends ConsumerWidget {
             Expanded(
               child: BidiLtr(
                 child: Text(
-                  order.publicReference,
+                  order.displayReference,
                   key: const Key('support-create-order-reference'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,

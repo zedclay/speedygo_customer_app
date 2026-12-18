@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speedygo_customer_app/core/widgets/order_reference.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
-import 'package:speedygo_customer_app/core/widgets/bidi_ltr.dart';
 import 'package:speedygo_customer_app/core/widgets/money_text.dart';
 import 'package:speedygo_customer_app/core/navigation/app_routes.dart';
 import 'package:speedygo_customer_app/core/navigation/nav_actions.dart';
@@ -343,13 +343,11 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                       color: AppColors.onSurfaceVariant,
                     ),
                   ),
-                  BidiLtr(
-                    child: Text(
-                      '#${order.publicReference}',
-                      key: const Key('tracking-reference'),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  OrderReferenceText(
+                    order.displayReference,
+                    key: const Key('tracking-reference'),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],

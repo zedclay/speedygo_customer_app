@@ -50,6 +50,7 @@ class ActiveOrderController extends AsyncNotifier<ActiveOrderSnapshot?> {
       return ActiveOrderSnapshot(
         orderId: match.id,
         publicReference: match.publicReference,
+        orderReference: match.orderReference,
         fulfillmentStatus: match.fulfillmentStatus,
         orderStatus: match.status,
         deliveryStatus: delivery?.status,

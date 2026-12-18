@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speedygo_customer_app/core/widgets/order_reference.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
 import 'package:speedygo_customer_app/core/widgets/bidi_ltr.dart';
@@ -436,7 +437,7 @@ class _OrderCancelScreenState extends ConsumerState<OrderCancelScreen> {
             Expanded(
               child: BidiLtr(
                 child: Text(
-                  '${AppStrings.orderReferenceLabel} · ${order.publicReference}',
+                  '${AppStrings.orderReferenceLabel} · ${ltrReference(order.displayReference)}',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),

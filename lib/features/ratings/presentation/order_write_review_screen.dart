@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:speedygo_customer_app/core/widgets/order_reference.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
 import 'package:speedygo_customer_app/core/navigation/nav_actions.dart';
@@ -108,7 +109,7 @@ class _OrderWriteReviewScreenState
                         if (order != null) ...[
                           const SizedBox(height: 4),
                           Text(
-                            'Commande #${order.publicReference}',
+                            '${AppStrings.orderReferenceLabel} ${ltrReference(order.displayReference)}',
                             style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(color: AppColors.onSurfaceVariant),
                           ),

@@ -27,6 +27,8 @@ class CatalogSearchState {
     this.tab = SearchHitTab.storefronts,
     this.openNow = false,
     this.recents = const [],
+    this.serverNextOffset = 0,
+    this.serverTotal = 0,
   });
 
   final String rawQuery;
@@ -39,13 +41,11 @@ class CatalogSearchState {
   final bool openNow;
   final List<String> recents;
 
-  bool get hasMore {
-    final page = this.page;
-    if (page == null) {
-      return false;
-    }
-    return page.items.length < page.total;
-  }
+  /// Server paging cursor; [page] holds only hits kept by the local tab filter.
+  final int serverNextOffset;
+  final int serverTotal;
+
+  bool get hasMore => page != null && serverNextOffset < serverTotal;
 
   int get activeFilterCount => openNow ? 1 : 0;
 
@@ -62,6 +62,8 @@ class CatalogSearchState {
     SearchHitTab? tab,
     bool? openNow,
     List<String>? recents,
+    int? serverNextOffset,
+    int? serverTotal,
     bool clearPage = false,
     bool clearError = false,
     bool clearLoadMoreError = false,
@@ -78,6 +80,8 @@ class CatalogSearchState {
       tab: tab ?? this.tab,
       openNow: openNow ?? this.openNow,
       recents: recents ?? this.recents,
+      serverNextOffset: serverNextOffset ?? this.serverNextOffset,
+      serverTotal: serverTotal ?? this.serverTotal,
     );
   }
 }
@@ -321,6 +325,8 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
         phase: presented.items.isEmpty ? SearchPhase.empty : SearchPhase.data,
         page: presented,
         recents: recents,
+        serverNextOffset: page.offset + page.items.length,
+        serverTotal: page.total,
         loadingMore: false,
         clearError: true,
         clearLoadMoreError: true,
@@ -360,7 +366,7 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
           .read(catalogApiProvider)
           .search(
             normalized,
-            query: _query(offset: current.offset + current.limit),
+            query: _query(offset: state.serverNextOffset),
           );
       if (seq != _seq) {
         return;
@@ -373,8 +379,10 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
           items: merged,
           limit: page.limit,
           offset: 0,
-          total: page.total,
+          total: merged.length,
         ),
+        serverNextOffset: state.serverNextOffset + page.items.length,
+        serverTotal: page.total,
         loadingMore: false,
         clearLoadMoreError: true,
       );

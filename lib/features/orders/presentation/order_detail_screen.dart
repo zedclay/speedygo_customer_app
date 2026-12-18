@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speedygo_customer_app/core/widgets/order_reference.dart';
 import 'package:speedygo_customer_app/app/theme/app_theme.dart';
 import 'package:speedygo_customer_app/core/constants/app_strings.dart';
 import 'package:speedygo_customer_app/core/money/money_format.dart';
@@ -168,13 +169,11 @@ class _StatusHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            BidiLtr(
-              child: Text(
-                '#${order.publicReference}',
-                key: const Key('order-detail-reference'),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
+            OrderReferenceCopyRow(
+              key: const Key('order-detail-reference'),
+              reference: order.displayReference,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.onSurfaceVariant,
               ),
             ),
             if (dateLabel.isNotEmpty) ...[

@@ -105,7 +105,7 @@ void main() {
     expect(state.error!.message, AppStrings.searchQueryInvalid);
   });
 
-  testWidgets('sends hitType and openNow on the search contract', (
+  testWidgets('sends pagination only and filters tabs locally', (
     tester,
   ) async {
     final catalog = FakeCatalogClient(
@@ -127,7 +127,7 @@ void main() {
     notifier.setQuery('cafe');
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump();
-    expect(catalog.lastSearchQuery?.hitType, 'STOREFRONT');
+    expect(catalog.lastSearchQuery?.hitType, isNull);
     expect(catalog.lastSearchQuery?.openNow, isFalse);
     expect(
       container.read(catalogSearchControllerProvider).page!.items,
@@ -136,11 +136,11 @@ void main() {
 
     notifier.setTab(SearchHitTab.products);
     await tester.pump();
-    expect(catalog.lastSearchQuery?.hitType, 'PRODUCT');
+    expect(catalog.lastSearchQuery?.hitType, isNull);
 
     notifier.setOpenNow(true);
     await tester.pump();
-    expect(catalog.lastSearchQuery?.openNow, isTrue);
+    expect(catalog.lastSearchQuery?.openNow, isFalse);
     expect(
       container.read(catalogSearchControllerProvider).activeFilterCount,
       1,
